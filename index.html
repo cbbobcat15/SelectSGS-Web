@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-2010"></script>
+<script src="quote-export.js?v=20261130-2030"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1357,12 +1357,13 @@ function createHandRows(unit, counts, baseModel) {
     for (const hand of ["RH", "LH"]) {
         const row = document.createElement("div");
         row.className = "unit-detail-model";
-        row.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px";
+        row.style.cssText = "display:flex;flex-direction:row;align-items:stretch;gap:6px";
         const label = document.createElement("span");
         label.textContent = hand;
-        label.style.cssText = "flex:0 0 22px;text-align:right;font-weight:bold;font-size:.78rem";
+        label.style.cssText = "flex:0 0 22px;text-align:right;font-weight:bold;font-size:.78rem;align-self:center";
         const modelBox = document.createElement("strong");
-        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.68rem;white-space:nowrap;padding:3px 2px;overflow:hidden";
+        modelBox.dataset.hand = hand;
+        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.68rem;white-space:nowrap;padding:3px 2px;overflow:hidden;display:flex;align-items:center;justify-content:center";
         modelBox.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${hand}`;
         const input = document.createElement("input");
         input.type = "number";
@@ -1372,7 +1373,7 @@ function createHandRows(unit, counts, baseModel) {
         input.value = String(hand === "RH" ? counts.rh : counts.lh);
         input.setAttribute("aria-label", `# of ${hand} Units`);
         input.title = `# of ${hand} Units (total ${counts.total})`;
-        input.style.cssText = "flex:0 0 40px;width:40px;margin:0;padding:0 2px;height:26px;text-align:center;font-size:.85rem;box-sizing:border-box";
+        input.style.cssText = "flex:0 0 40px;width:40px;margin:0;padding:0 2px;height:auto;min-height:0;text-align:center;font-size:.75rem;box-sizing:border-box";
         row.append(label, modelBox, input);
         container.append(row);
         inputs[hand] = input;
@@ -1702,7 +1703,11 @@ function getProductPricing(unit) {
                     const price = pricing.options?.[index];
                     if (!price) return [];
                     if (cfPanCoverOptionIds.includes(definition.id) && !panCoverOptions.includes(definition.id)) return [];
-                    return [{ ...definition, price, uom: "per Unit" }];
+                    const panLabels = {
+                        CF_Ins_Pan_Cover_MG: "Standard Drain Pan w/ Mill Galv. Insulated Cover",
+                        CF_Ins_Pan_Cover_SS: "SS Pan Cover"
+                    };
+                    return [{ ...definition, label: panLabels[definition.id] ?? definition.label, price, uom: "per Unit" }];
                 })
             ]
         };
@@ -2972,9 +2977,18 @@ optionsPanel.addEventListener("change", event => {
             options[index].optionId = select.value;
         }
         if (usesEvaporatorOptionLayout(activeUnit) && (index === 0 || isCfFamily(activeUnit) || isDtUnit(activeUnit))) {
-            const modelValue = document.querySelector("#unit-details-list .unit-detail-model strong");
-            if (modelValue) {
-                modelValue.textContent = getEvaporatorModelNumber(activeUnit);
+            const handModelBoxes = document.querySelectorAll("#unit-details-list .hand-count-editor strong[data-hand]");
+            if (handModelBoxes.length) {
+                // Both the RH and LH model numbers follow the selected options.
+                const baseModel = isDtUnit(activeUnit) ? getDtBaseModelNumber(activeUnit) : getCfBaseModelNumber(activeUnit);
+                for (const box of handModelBoxes) {
+                    box.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${box.dataset.hand}`;
+                }
+            } else {
+                const modelValue = document.querySelector("#unit-details-list .unit-detail-model strong");
+                if (modelValue) {
+                    modelValue.textContent = getEvaporatorModelNumber(activeUnit);
+                }
             }
         }
         saveQuotedUnits();
