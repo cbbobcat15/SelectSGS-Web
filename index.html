@@ -621,6 +621,36 @@
             margin-top: 8px;
         }
 
+        .drag-cell {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .drag-cell > select,
+        .drag-cell > input {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .drag-grip {
+            flex: 0 0 12px;
+            width: 12px;
+            text-align: center;
+            color: #8a98a6;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .drag-grip.active {
+            cursor: grab;
+        }
+
+        .drag-grip.active::before {
+            content: "\22EE\22EE";
+            letter-spacing: -3px;
+        }
+
         .price-note,
         #multiplier-error {
             margin: 8px 0 0;
@@ -1943,10 +1973,10 @@ function renderOptionRows(options, unit) {
         const row = document.createElement("tr");
         const isRequiredReheatOption = (isBtr || isDtUnit(unit)) && unit.reheatCoil === "HGR" && index === 1;
         row.innerHTML = `
-            <td><select data-option-select="${index}" aria-label="Selectable option ${rowIndex + 1}" ${isRequiredReheatOption ? "disabled" : ""}>
+            <td><div class="drag-cell"><span class="drag-grip"></span><select data-option-select="${index}" aria-label="Selectable option ${rowIndex + 1}" ${isRequiredReheatOption ? "disabled" : ""}>
                 <option value="">Select an option</option>
                 <option value="${deselectOptionValue}">Deselect option</option>
-            </select></td>
+            </select></div></td>
             <td><input data-option-quantity="${index}" type="number" min="1" step="1" value="${option.quantity}" aria-label="Option ${rowIndex + 1} quantity" ${isRequiredReheatOption ? "disabled" : ""}></td>
             <td data-option-uom="${index}">${isBtr ? "per Unit" : "—"}</td>
             <td data-option-list-price="${index}" class="option-price"></td>
@@ -1960,10 +1990,12 @@ function renderOptionRows(options, unit) {
             select.append(optionElement);
         }
         select.value = option.optionId;
+        wireOptionDrag(row, "option", index);
         optionRows.append(row);
     });
 
     if (isBtr) renderWriteInOptions(unit);
+    refreshOptionGrips();
 }
 
 function renderWriteInOptions(unit) {
@@ -1971,7 +2003,7 @@ function renderWriteInOptions(unit) {
     for (const [index, option] of getUnitWriteInOptions(unit).entries()) {
         const row = document.createElement("tr");
         row.innerHTML = `
-            <td><input data-write-in-field="description" data-write-in-index="${index}" type="text" aria-label="Write-in option ${index + 1} description"></td>
+            <td><div class="drag-cell"><span class="drag-grip"></span><input data-write-in-field="description" data-write-in-index="${index}" type="text" aria-label="Write-in option ${index + 1} description"></div></td>
             <td><input data-write-in-field="quantity" data-write-in-index="${index}" type="number" min="0" step="1" aria-label="Write-in option ${index + 1} quantity"></td>
             <td data-write-in-uom="${index}">per Unit</td>
             <td><input data-write-in-field="listPrice" data-write-in-list-price="${index}" data-write-in-index="${index}" type="number" min="0" step="any" aria-label="Write-in option ${index + 1} list price"></td>
@@ -1980,8 +2012,146 @@ function renderWriteInOptions(unit) {
         row.querySelector('[data-write-in-field="description"]').value = option.description;
         row.querySelector('[data-write-in-field="quantity"]').value = String(option.quantity);
         row.querySelector('[data-write-in-field="listPrice"]').value = String(option.listPrice);
+        wireOptionDrag(row, "writeIn", index);
         writeInOptionRows.append(row);
     }
+    refreshOptionGrips();
+}
+
+function writeInOptionIsFilled(option) {
+    return option.description.trim() !== "" || option.quantity > 0 || option.listPrice > 0;
+}
+
+// Drag and drop reordering of options: drag the grip and drop on another row of the same table. Only filled rows
+// move, the list stays packed, and the required hot gas reheat option stays where it is. Drain pan options are
+// not draggable, and write-in options only move within the write-in table.
+let draggedOption = null;
+
+function optionRowIsFilled(row, kind) {
+    if (kind === "option") {
+        const select = row.querySelector("[data-option-select]");
+        return Boolean(select?.value) && select.value !== deselectOptionValue && !select.disabled;
+    }
+    return writeInOptionIsFilled({
+        description: row.querySelector('[data-write-in-field="description"]').value,
+        quantity: Number(row.querySelector('[data-write-in-field="quantity"]').value) || 0,
+        listPrice: Number(row.querySelector('[data-write-in-field="listPrice"]').value) || 0
+    });
+}
+
+// Shows the grip, and allows dragging, only on rows that are filled.
+function refreshOptionGrips() {
+    for (const [tbody, kind] of [[optionRows, "option"], [writeInOptionRows, "writeIn"]]) {
+        for (const row of tbody.children) {
+            const grip = row.querySelector(".drag-grip");
+            const active = optionRowIsFilled(row, kind);
+            grip.draggable = active;
+            grip.classList.toggle("active", active);
+            grip.title = active ? "Drag to reorder" : "";
+        }
+    }
+}
+
+function wireOptionDrag(row, kind, index) {
+    const grip = row.querySelector(".drag-grip");
+    grip.addEventListener("dragstart", event => {
+        if (!optionRowIsFilled(row, kind)) {
+            event.preventDefault();
+            return;
+        }
+        draggedOption = { kind, index };
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", `${kind}:${index}`);
+        row.style.opacity = "0.5";
+    });
+    grip.addEventListener("dragend", () => {
+        draggedOption = null;
+        row.style.opacity = "";
+        for (const item of row.parentElement?.children ?? []) item.style.outline = "";
+    });
+    row.addEventListener("dragover", event => {
+        if (draggedOption?.kind !== kind) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        row.style.outline = "2px solid #00529b";
+    });
+    row.addEventListener("dragleave", () => {
+        row.style.outline = "";
+    });
+    row.addEventListener("drop", event => {
+        if (draggedOption?.kind !== kind) return;
+        event.preventDefault();
+        row.style.outline = "";
+        const from = draggedOption.index;
+        draggedOption = null;
+        if (kind === "option") moveOption(from, index);
+        else moveWriteInOption(from, index);
+    });
+}
+
+function reorderPacked(items, isMovable, isFilled, fromIndex, toIndex, emptyItem) {
+    // Movable items are the filled, unlocked ones. They are reassigned, in the new order, to the unlocked slots;
+    // locked items keep their slot and empties fill the rest.
+    const movableIndexes = items.map((item, i) => i).filter(i => isFilled(items[i]) && isMovable(i));
+    const fromPos = movableIndexes.indexOf(fromIndex);
+    if (fromPos === -1) return null;
+    let toPos = movableIndexes.indexOf(toIndex);
+    if (toPos === -1) {
+        if (!isMovable(toIndex)) return null;
+        toPos = movableIndexes.length - 1;
+    }
+    if (fromPos === toPos) return null;
+    const moving = movableIndexes.map(i => items[i]);
+    const [moved] = moving.splice(fromPos, 1);
+    moving.splice(toPos, 0, moved);
+    const empties = items.filter((item, i) => isMovable(i) && !isFilled(item));
+    const result = items.slice();
+    const queue = [...moving, ...empties];
+    items.forEach((item, i) => {
+        if (isMovable(i)) result[i] = queue.shift() ?? emptyItem();
+    });
+    return result;
+}
+
+function moveOption(fromIndex, toIndex) {
+    const unit = quotedUnits[activeUnitNumber];
+    if (!unit) return;
+    const options = getUnitOptions(unit);
+    const start = usesEvaporatorOptionLayout(unit) ? 1 : 0;
+    const lockedIndex = (usesEvaporatorOptionLayout(unit)) && unit.reheatCoil === "HGR" ? 1 : -1;
+    const slice = options.slice(start);
+    const result = reorderPacked(
+        slice,
+        i => i + start !== lockedIndex,
+        option => Boolean(option.optionId),
+        fromIndex - start,
+        toIndex - start,
+        () => ({ optionId: "", quantity: 1 })
+    );
+    if (!result) return;
+    options.splice(start, options.length - start, ...result);
+    renderOptionRows(options, unit);
+    saveQuotedUnits();
+    updateQuotePrices();
+}
+
+function moveWriteInOption(fromIndex, toIndex) {
+    const unit = quotedUnits[activeUnitNumber];
+    if (!unit) return;
+    const options = getUnitWriteInOptions(unit);
+    const result = reorderPacked(
+        options,
+        () => true,
+        writeInOptionIsFilled,
+        fromIndex,
+        toIndex,
+        () => ({ description: "", quantity: 0, listPrice: 0 })
+    );
+    if (!result) return;
+    unit.writeInOptions = result;
+    renderWriteInOptions(unit);
+    saveQuotedUnits();
+    updateQuotePrices();
 }
 
 function saveQuotedUnits() {
@@ -2897,6 +3067,7 @@ function updateWriteInOptionFromInput(input, reportInvalid) {
 optionsPanel.addEventListener("input", event => {
     const writeInInput = event.target.closest("[data-write-in-field]");
     if (writeInInput) {
+        setTimeout(refreshOptionGrips, 0);
         updateWriteInOptionFromInput(writeInInput, false);
         return;
     }
@@ -2993,6 +3164,7 @@ optionsPanel.addEventListener("change", event => {
         }
         saveQuotedUnits();
         updateQuotePrices();
+        refreshOptionGrips();
         return;
     }
 
