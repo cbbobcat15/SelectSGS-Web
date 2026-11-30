@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1930"></script>
+<script src="quote-export.js?v=20261130-2010"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1352,17 +1352,17 @@ function renderUnitDetails(unitNumber) {
 function createHandRows(unit, counts, baseModel) {
     const container = document.createElement("div");
     container.className = "hand-count-editor";
-    container.style.cssText = "display:flex;flex-direction:column;gap:16px;margin-top:14px";
+    container.style.cssText = "display:flex;flex-direction:column;gap:12px;margin-top:14px";
     const inputs = {};
     for (const hand of ["RH", "LH"]) {
         const row = document.createElement("div");
         row.className = "unit-detail-model";
-        row.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:8px";
+        row.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px";
         const label = document.createElement("span");
-        label.textContent = `${hand} Model Number`;
-        label.style.cssText = "flex:0 0 58px;text-align:right;font-weight:bold;font-size:.78rem";
+        label.textContent = hand;
+        label.style.cssText = "flex:0 0 22px;text-align:right;font-weight:bold;font-size:.78rem";
         const modelBox = document.createElement("strong");
-        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.78rem;white-space:nowrap;padding:3px 2px";
+        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.68rem;white-space:nowrap;padding:3px 2px;overflow:hidden";
         modelBox.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${hand}`;
         const input = document.createElement("input");
         input.type = "number";
@@ -1372,7 +1372,7 @@ function createHandRows(unit, counts, baseModel) {
         input.value = String(hand === "RH" ? counts.rh : counts.lh);
         input.setAttribute("aria-label", `# of ${hand} Units`);
         input.title = `# of ${hand} Units (total ${counts.total})`;
-        input.style.cssText = "flex:0 0 64px;width:64px;margin:0;height:30px;text-align:center";
+        input.style.cssText = "flex:0 0 40px;width:40px;margin:0;padding:0 2px;height:26px;text-align:center;font-size:.85rem;box-sizing:border-box";
         row.append(label, modelBox, input);
         container.append(row);
         inputs[hand] = input;
@@ -2734,21 +2734,31 @@ function syncUnitRows(minimumCount = 0) {
 let draggedUnitNumber = null;
 
 function moveLineItem(fromNumber, toNumber) {
-    if (fromNumber === toNumber || !quotedUnits[fromNumber]) return;
+    const fromRow = unitRows[fromNumber - 1];
+    if (!fromRow || !unitRowIsFilled(fromRow)) return;
 
+    // Only filled rows are reordered and the list stays packed: empty rows always end up at the bottom,
+    // and dropping on an empty row moves the item to the end of the filled rows.
     const slots = unitRows.map(row => {
         const unit = quotedUnits[row.dataset.unitRow];
         return {
+            filled: unitRowIsFilled(row),
             unit: unit ? JSON.parse(JSON.stringify(unit)) : null,
             location: row.querySelector('[data-unit-field="location"]').value,
             tag: row.querySelector('[data-unit-field="tag"]').value
         };
     });
-    const [moved] = slots.splice(fromNumber - 1, 1);
-    slots.splice(toNumber - 1, 0, moved);
+    const filledSlots = slots.filter(slot => slot.filled);
+    const fromIndex = slots.slice(0, fromNumber - 1).filter(slot => slot.filled).length;
+    const toIndex = Math.min(toNumber - 1, filledSlots.length - 1);
+    if (fromIndex === toIndex) return;
+    const [moved] = filledSlots.splice(fromIndex, 1);
+    filledSlots.splice(toIndex, 0, moved);
+    const emptySlot = { filled: false, unit: null, location: "", tag: "" };
+    const ordered = unitRows.map((row, index) => filledSlots[index] ?? emptySlot);
 
     quotedUnits = {};
-    slots.forEach((slot, index) => {
+    ordered.forEach((slot, index) => {
         const row = unitRows[index];
         const unitNumber = Number(row.dataset.unitRow);
         row.querySelector('[data-unit-field="location"]').value = slot.location;
@@ -2765,7 +2775,7 @@ function moveLineItem(fromNumber, toNumber) {
     });
 
     if (!saveQuotedUnits()) return;
-    selectLineItem(toNumber);
+    selectLineItem(toIndex + 1);
     updateQuotePrices();
 }
 
@@ -2776,7 +2786,7 @@ function wireRowDragAndDrop(row) {
     handle.style.cursor = "grab";
     handle.addEventListener("dragstart", event => {
         const unitNumber = Number(row.dataset.unitRow);
-        if (!quotedUnits[unitNumber]) {
+        if (!unitRowIsFilled(row)) {
             event.preventDefault();
             return;
         }
