@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1730"></script>
+<script src="quote-export.js?v=20261130-1800"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1331,6 +1331,8 @@ function renderUnitDetails(unitNumber) {
         model.querySelector("span").textContent = "Model Number";
         modelValue.textContent = isDt ? getDtModelNumber(unit) : isCf ? getCfModelNumber(unit) : getStcModelNumber(unit);
         details.append(columns, model);
+        const handCounts = getHandCounts(unit);
+        if (handCounts) details.append(createHandCountEditor(unit, handCounts));
     } else {
         details.append(model, columns);
     }
@@ -1339,6 +1341,46 @@ function renderUnitDetails(unitNumber) {
     details.hidden = false;
     updateLineItemActions();
     updateQuotePrices();
+}
+
+// Editable RH / LH split for DT/DTX, CF and FL line items; the two counts always add up to the number of evaporators.
+function createHandCountEditor(unit, counts) {
+    const editor = document.createElement("div");
+    editor.className = "hand-count-editor";
+    editor.style.cssText = "display:flex;flex-direction:row;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px;font-weight:bold";
+    const title = document.createElement("span");
+    title.textContent = `RH / LH Units (total ${counts.total}):`;
+    editor.append(title);
+
+    const makeInput = (labelText, value) => {
+        const label = document.createElement("label");
+        label.style.cssText = "display:flex;flex-direction:row;gap:6px;align-items:center;margin:0;width:auto;font-weight:bold";
+        label.append(document.createTextNode(labelText));
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = String(counts.total);
+        input.step = "1";
+        input.value = String(value);
+        input.style.cssText = "width:70px;margin:0;height:32px";
+        label.append(input);
+        editor.append(label);
+        return input;
+    };
+    const rhInput = makeInput("# of RH Units", counts.rh);
+    const lhInput = makeInput("# of LH Units", counts.lh);
+
+    const apply = changed => {
+        const clamp = value => Math.min(counts.total, Math.max(0, Math.floor(Number(value)) || 0));
+        const lh = changed === "rh" ? counts.total - clamp(rhInput.value) : clamp(lhInput.value);
+        unit.lhCount = lh;
+        unit.rhCount = counts.total - lh;
+        if (!saveQuotedUnits()) return;
+        renderUnitDetails(activeUnitNumber);
+    };
+    rhInput.addEventListener("change", () => apply("rh"));
+    lhInput.addEventListener("change", () => apply("lh"));
+    return editor;
 }
 
 function updateLineItemActions() {
