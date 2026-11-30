@@ -1703,7 +1703,11 @@ function getProductPricing(unit) {
                     const price = pricing.options?.[index];
                     if (!price) return [];
                     if (cfPanCoverOptionIds.includes(definition.id) && !panCoverOptions.includes(definition.id)) return [];
-                    return [{ ...definition, price, uom: "per Unit" }];
+                    const panLabels = {
+                        CF_Ins_Pan_Cover_MG: "Standard Drain Pan w/ Mill Galv. Insulated Cover",
+                        CF_Ins_Pan_Cover_SS: "SS Pan Cover"
+                    };
+                    return [{ ...definition, label: panLabels[definition.id] ?? definition.label, price, uom: "per Unit" }];
                 })
             ]
         };
