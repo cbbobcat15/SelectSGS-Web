@@ -293,6 +293,28 @@
         }
     }
 
+    // Pricing-table banding: white row, then blue row, alternating by line position.
+    // Style ids are fixed (not copied from template rows, which get overwritten as lines are added):
+    // blue 8/9/20/21/22/23, white 4/19/25/28/29/32/39.
+    function applyQuoteBanding(sheetData, rowNumber, line) {
+        const blue = (rowNumber - 12) % 2 === 1;
+        const columns = "ABCDEFGHIJKL".split("");
+        const stylesFor = column => {
+            const money = column === "I" || column === "K";
+            if (blue) {
+                if (line.type === "unit") return money ? 20 : column === "A" ? 8 : column === "B" ? 22 : column === "L" || column === "J" ? 21 : 23;
+                if (line.type === "option") return money ? 20 : column === "A" || column === "L" || column === "J" ? 8 : 9;
+                return 9;
+            }
+            if (line.type === "unit") return money ? 28 : column === "A" || column === "J" || column === "L" ? 29 : column === "B" ? 39 : 32;
+            if (line.type === "option") return money ? 28 : column === "A" || column === "J" || column === "L" ? 29 : column === "B" || column === "C" || column === "D" || column === "E" || column === "F" || column === "G" || column === "H" ? 19 : 25;
+            return 25;
+        };
+        for (const column of columns) {
+            ensureCell(sheetData, rowNumber, `${column}${rowNumber}`).setAttribute("s", String(stylesFor(column)));
+        }
+    }
+
     function addQuoteLine(sheet, rowNumber, line) {
         const sheetData = getSheetData(sheet);
         let row = getRow(sheetData, rowNumber);
@@ -324,12 +346,7 @@
             mergeCells.setAttribute("count", String(mergeCells.getElementsByTagNameNS(spreadsheetNamespace, "mergeCell").length));
         }
 
-        const templateRowNumber = line.type === "unit"
-            ? 12
-            : line.type === "option"
-                ? (line.styleRow ?? 13)
-                : 16;
-        applyRowStyle(sheetData, rowNumber, templateRowNumber);
+        applyQuoteBanding(sheetData, rowNumber, line);
         for (const [column, value] of [["A", line.quantity], ["I", line.netEach], ["K", line.extended]]) {
             setCellValue(sheetData, rowNumber, `${column}${rowNumber}`, value);
         }
@@ -337,6 +354,8 @@
             const cell = findCell(row, `${column}${rowNumber}`);
             if (cell) writeCell(cell, "");
         }
+        setQuoteMerge(sheet, `I${rowNumber}:J${rowNumber}`, rowNumber);
+        setQuoteMerge(sheet, `K${rowNumber}:L${rowNumber}`, rowNumber);
         if (line.type === "unit") {
             writeCell(ensureCell(sheetData, rowNumber, `B${rowNumber}`), line.description);
             setQuoteMerge(sheet, `B${rowNumber}:H${rowNumber}`, rowNumber);
@@ -396,9 +415,23 @@
             }
         }
 
-        const totalRow = Math.max(61, 12 + lines.length);
+        // Six-figure prices do not fit the template's 9.7-wide NET EACH / EXTENDED columns.
+        const colsElement = sheet.getElementsByTagNameNS(spreadsheetNamespace, "cols")[0];
+        if (colsElement) {
+            while (colsElement.firstChild) colsElement.removeChild(colsElement.firstChild);
+            for (const [min, max, width] of [[1, 8, 9.7109375], [9, 9, 15], [10, 10, 9.7109375], [11, 11, 15], [12, 12, 9.7109375]]) {
+                const col = sheet.createElementNS(spreadsheetNamespace, "col");
+                col.setAttribute("min", String(min));
+                col.setAttribute("max", String(max));
+                col.setAttribute("width", String(width));
+                col.setAttribute("customWidth", "1");
+                colsElement.appendChild(col);
+            }
+        }
+
+        const totalRow = Math.max(61, 14 + lines.length);
         shiftRows(sheet, 61, totalRow - 61);
-        for (let index = 0; index < Math.max(3, lines.length); index++) {
+        for (let index = 0; index < totalRow - 14; index++) {
             const rowNumber = 12 + index;
             addQuoteLine(sheet, rowNumber, lines[index] ?? {
                 type: "blank", quantity: "", netEach: "", extended: ""
@@ -498,7 +531,7 @@
             ["Quote #:", project.quoteNumber], ["Unit Location:", unit.location], ["Unit Tag:", unit.tag]
         ];
         header.forEach(([label, value], index) => addRow(8 + index, [
-            cell("A", 8 + index, label, 3), cell("B", 8 + index, value, 38)
+            cell("B", 8 + index, label, 3), cell("C", 8 + index, value, 38)
         ]));
 
         let row = 14;
@@ -509,12 +542,12 @@
             for (const [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit] of lines) {
                 const cells = [];
                 if (leftLabel) {
-                    cells.push(cell("A", row, leftLabel, 25), cell("B", row, leftValue, valueStyle));
-                    if (leftUnit) cells.push(cell("C", row, leftUnit, 38));
+                    cells.push(cell("A", row, leftLabel, 25), cell("C", row, leftValue, valueStyle));
+                    if (leftUnit) cells.push(cell("D", row, leftUnit, 40));
                 }
                 if (rightLabel) {
-                    cells.push(cell("E", row, rightLabel, 25), cell("F", row, rightValue, valueStyle));
-                    if (rightUnit) cells.push(cell("G", row, rightUnit, 38));
+                    cells.push(cell("G", row, rightLabel, 25), cell("I", row, rightValue, valueStyle));
+                    if (rightUnit) cells.push(cell("J", row, rightUnit, 40));
                 }
                 addRow(row++, cells);
             }
@@ -571,13 +604,9 @@
 
         const headerRows = templateXml.match(/<row r="1"[\s\S]*?(?=<row r="6")/)?.[0];
         if (!headerRows) throw new Error("The quote template header rows could not be found.");
-        const widths = [27, 17, 11, 3.3, 27, 16, 11, 12, 12, 12];
-        const cols = widths.map((width, index) =>
-            `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`
-        ).join("");
+        // Column widths stay as in the Item EC sheet so the sheet is the same size and the logo is not stretched.
         return templateXml
             .replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:J${row}"/>`)
-            .replace(/<cols>[\s\S]*?<\/cols>/, `<cols>${cols}</cols>`)
             .replace(/<sheetData>[\s\S]*<\/sheetData>/, () => `<sheetData>${headerRows}${rows.join("")}</sheetData>`)
             .replace(/<mergeCells[\s\S]*?<\/mergeCells>/, "");
     }
@@ -896,7 +925,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261125-1200");
+        templateUrl.searchParams.set("v", "20261130-1100");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
