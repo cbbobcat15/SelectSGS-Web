@@ -453,6 +453,14 @@
                 <label for="number-of-evaporators"># of Evaps</label>
                 <input id="number-of-evaporators" type="number" min="1" step="1" value="1" required data-btr-design-input>
 
+                <div id="hand-inputs" style="display: none;">
+                    <label for="rh-count"># of RH Units</label>
+                    <input id="rh-count" type="number" min="0" step="1" value="1">
+
+                    <label for="lh-count"># of LH Units</label>
+                    <input id="lh-count" type="number" min="0" step="1" value="0">
+                </div>
+
                 <label for="room-temperature">Room Temp (dF)</label>
                 <input id="room-temperature" type="number" step="any" value="0.0" required data-btr-design-input>
 
@@ -1360,6 +1368,26 @@ const findUnitButton = document.getElementById("find-unit");
 const addToQuoteButton = document.getElementById("add-to-quote");
 const roomLoadInput = document.getElementById("room-load");
 const numberOfEvaporatorsInput = document.getElementById("number-of-evaporators");
+const handInputs = document.getElementById("hand-inputs");
+const rhCountInput = document.getElementById("rh-count");
+const lhCountInput = document.getElementById("lh-count");
+
+// DT/DTX, CF and FL evaporators are ordered as right hand (-RH) and left hand (-LH) units;
+// the RH and LH counts always add up to the # of Evaps.
+function syncHandCounts(changed) {
+    const total = Math.max(1, Math.floor(Number(numberOfEvaporatorsInput.value)) || 1);
+    const clamp = value => Math.min(total, Math.max(0, Math.floor(Number(value)) || 0));
+    if (changed === "rh") {
+        rhCountInput.value = String(clamp(rhCountInput.value));
+        lhCountInput.value = String(total - Number(rhCountInput.value));
+    } else {
+        lhCountInput.value = String(clamp(lhCountInput.value));
+        rhCountInput.value = String(total - Number(lhCountInput.value));
+    }
+}
+numberOfEvaporatorsInput.addEventListener("input", () => syncHandCounts("lh"));
+rhCountInput.addEventListener("input", () => syncHandCounts("rh"));
+lhCountInput.addEventListener("input", () => syncHandCounts("lh"));
 const roomTemperatureInput = document.getElementById("room-temperature");
 const targetTdInput = document.getElementById("target-td");
 
@@ -1489,6 +1517,7 @@ function setProductLine(productLine) {
     dtResultsPanel.hidden = true;
     unitSelectionActions.hidden = false;
     findUnitButton.hidden = isEvaporator;
+    handInputs.style.display = ["CF", "FL", "DT"].includes(activeProductLine) ? "contents" : "none";
     document.getElementById("result").hidden = isEvaporator;
     updateBtrSelectionVisibility();
     r22Option.disabled = activeProductLine !== "IEC";
@@ -2905,6 +2934,8 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
                 cellCount: 1,
                 roomLoad: Number(roomLoadInput.value),
                 numberOfEvaporators: Number(numberOfEvaporatorsInput.value),
+                rhCount: Number(rhCountInput.value),
+                lhCount: Number(lhCountInput.value),
                 roomTemperature,
                 targetTd,
                 targetCapacity: Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value),
@@ -2944,6 +2975,8 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
                 cellCount: 1,
                 roomLoad: Number(roomLoadInput.value),
                 numberOfEvaporators: Number(numberOfEvaporatorsInput.value),
+                rhCount: Number(rhCountInput.value),
+                lhCount: Number(lhCountInput.value),
                 roomTemperature,
                 targetTd,
                 targetCapacity: Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value),
@@ -2985,6 +3018,8 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
                 cellCount: 1,
                 roomLoad: Number(roomLoadInput.value),
                 numberOfEvaporators: Number(numberOfEvaporatorsInput.value),
+                rhCount: Number(rhCountInput.value),
+                lhCount: Number(lhCountInput.value),
                 roomTemperature,
                 targetTd,
                 targetCapacity: Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value),
@@ -3235,6 +3270,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
             if (["BTR", "STC", "CF", "FL", "DT"].includes(savedUnit.productLine)) {
                 roomLoadInput.value = String(savedUnit.roomLoad ?? "");
                 numberOfEvaporatorsInput.value = String(savedUnit.numberOfEvaporators ?? 1);
+                lhCountInput.value = String(savedUnit.lhCount ?? 0);
+                syncHandCounts("lh");
                 roomTemperatureInput.value = String(savedUnit.roomTemperature ?? 0);
                 targetTdInput.value = String(savedUnit.targetTd ?? "");
                 targetTdInput.setCustomValidity(Number(targetTdInput.value) > 0 ? "" : "Target TD must be greater than zero.");
