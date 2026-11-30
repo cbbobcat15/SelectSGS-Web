@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1700"></script>
+<script src="quote-export.js?v=20261130-1730"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1033,7 +1033,7 @@ function isCfFamily(unit) {
     return unit?.productLine === "CF" || unit?.productLine === "FL";
 }
 
-function getCfModelNumber(unit) {
+function getCfBaseModelNumber(unit) {
     const materialCode = { AL: "A", SS: "B", CU: "C", HDG: "S" }[unit.coilMaterial];
     const refrigerantCode = { R717: "A" }[unit.refrigerant ?? "R717"];
     const modelMatch = /^([1-4])([A-H])-(\d+)$/.exec(unit.model ?? "");
@@ -1057,7 +1057,7 @@ function isDtUnit(unit) {
     return unit?.productLine === "DT";
 }
 
-function getDtModelNumber(unit) {
+function getDtBaseModelNumber(unit) {
     const materialCode = { AL: "A", SS: "B", CU: "C", HDG: "S" }[unit.coilMaterial];
     const refrigerantCode = { R717: "A", R22: "V", R404A: "S", R507: "P" }[unit.refrigerant ?? "R717"];
     const digits = /^(DTX?)-\d-(\d+)$/.exec(unit.model ?? "")?.[2];
@@ -1075,6 +1075,40 @@ function getDtModelNumber(unit) {
         : selectedIds.includes("DT_Gold_Epoxy_Fins") ? "-GF" : "";
     const series = unit.series === "DTX" ? "DTX" : "DT";
     return `${series}${unit.tube === "C" ? "C" : "D"}${materialCode}${unit.fans}-${digits}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${reheat}${coating}`;
+}
+
+// DT/DTX, CF and FL evaporators are ordered as right hand (-RH) and left hand (-LH) units. The RH and LH counts always
+// add up to the number of evaporators; RH is the default.
+function getHandCounts(unit) {
+    if (!isDtUnit(unit) && !isCfFamily(unit)) return null;
+    const total = Math.max(1, Math.floor(Number(unit.numberOfEvaporators)) || 1);
+    const lh = Math.min(total, Math.max(0, Math.floor(Number(unit.lhCount)) || 0));
+    return { total, rh: total - lh, lh };
+}
+
+// One entry per hand that has units: [{ hand: "RH", quantity, model }]
+function getHandModelNumbers(unit, baseModelNumber) {
+    const counts = getHandCounts(unit);
+    if (!counts) return [];
+    return [["RH", counts.rh], ["LH", counts.lh]]
+        .filter(([, quantity]) => quantity > 0)
+        .map(([hand, quantity]) => ({
+            hand,
+            quantity,
+            model: baseModelNumber === "Unavailable" ? baseModelNumber : `${baseModelNumber}-${hand}`
+        }));
+}
+
+function getHandModelNumberText(unit, baseModelNumber) {
+    return getHandModelNumbers(unit, baseModelNumber).map(line => line.model).join(" / ");
+}
+
+function getCfModelNumber(unit) {
+    return getHandModelNumberText(unit, getCfBaseModelNumber(unit));
+}
+
+function getDtModelNumber(unit) {
+    return getHandModelNumberText(unit, getDtBaseModelNumber(unit));
 }
 
 function getEvaporatorModelNumber(unit) {
@@ -1427,6 +1461,8 @@ function getUnitLinePrice(unit) {
 }
 
 function getUnitCellCount(unit) {
+    const handCounts = getHandCounts(unit);
+    if (handCounts) return handCounts.total;
     return Number.isSafeInteger(Number(unit.cellCount)) && Number(unit.cellCount) >= 1
         ? Number(unit.cellCount)
         : 1;
@@ -2145,6 +2181,11 @@ exportQuoteButton.addEventListener("click", async () => {
                             : unit.model,
                 baseNetPrice: (productPricing?.basePrice ?? (Number(unit.price) || 0)) * costMultiplier,
                 cellCount: getUnitCellCount(unit),
+                handLines: isDtUnit(unit)
+                    ? getHandModelNumbers(unit, getDtBaseModelNumber(unit))
+                    : isCfFamily(unit)
+                        ? getHandModelNumbers(unit, getCfBaseModelNumber(unit))
+                        : undefined,
                 options: [
                     ...getUnitOptions(unit)
                         .filter(option => option.optionId)
