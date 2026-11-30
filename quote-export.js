@@ -379,7 +379,7 @@
 
         const lines = [];
         for (const [index, unit] of units.entries()) {
-            const basePrice = Number(unit.baseNetPrice) || 0;
+            const basePrice = Math.ceil(Math.round((Number(unit.baseNetPrice) || 0) * 100) / 100);
             const cellCount = Number.isSafeInteger(Number(unit.cellCount)) && Number(unit.cellCount) >= 1
                 ? Number(unit.cellCount)
                 : 1;
@@ -397,7 +397,7 @@
                     ? "HDG Internal Service Platform"
                     : option.optionId;
                 const quantity = Number(option.quantity) || 1;
-                const netEach = Number(option.netEachPrice) || 0;
+                const netEach = Math.ceil(Math.round((Number(option.netEachPrice) || 0) * 100) / 100);
                 lines.push({
                     type: "option",
                     styleRow: 13 + (optionIndex % 2),
@@ -495,10 +495,9 @@
         return serializeXml(sheet);
     }
 
-    // Evaporator Specification Sheet: every evaporator line item uses this layout.
-    // Style ids are the Item EC styles plus those appended to quote-template.xlsx:
-    // 3 right-aligned, 38 left-aligned, 33 title with rule, 34 section header with rule,
-    // 35 rule filler.
+    // Evaporator Specification Sheet: every evaporator line item uses this layout, which copies the theme of the
+    // Item EC (evaporative condenser) sheet: 16 title with rules, 11 rule row, 31 section bar, 32 bold label,
+    // 29 centered value, 15 / 19 header block, 41 centered shrink-to-fit value (added to quote-template.xlsx).
     function escapeXml(value) {
         return String(value).replace(/[<>&"']/g, character => ({
             "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;"
@@ -508,46 +507,66 @@
     function makeEvaporatorSheet(templateXml, project, unit) {
         const spec = unit.evaporatorSpec;
         const rows = [];
-        const cell = (column, row, value, style) => {
+        const merges = [];
+        const text = value => `<t xml:space="preserve">${escapeXml(value)}</t>`;
+        const run = (value, bold) =>
+            `<r><rPr>${bold ? "<b/>" : ""}<sz val="10"/><rFont val="Arial"/></rPr>${text(value)}</r>`;
+        // A value with a unit is one cell with a regular value run and a bold unit run, as on the Item EC sheet.
+        const cell = (column, row, value, style, unit) => {
             if (value === undefined || value === null || value === "") {
                 return `<c r="${column}${row}" s="${style}"/>`;
+            }
+            if (unit) {
+                return `<c r="${column}${row}" s="${style}" t="inlineStr"><is>${run(`${value} `, false)}${run(unit, true)}</is></c>`;
             }
             if (typeof value === "number" && Number.isFinite(value)) {
                 return `<c r="${column}${row}" s="${style}"><v>${value}</v></c>`;
             }
-            return `<c r="${column}${row}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
+            return `<c r="${column}${row}" s="${style}" t="inlineStr"><is>${text(value)}</is></c>`;
         };
         const addRow = (row, cells, height) => rows.push(
             `<row r="${row}"${height ? ` ht="${height}" customHeight="1"` : ""}>${cells.join("")}</row>`
         );
         const columns = "ABCDEFGHIJ".split("");
-        const ruleRow = (row, text, style, height) => addRow(row, columns.map((column, index) =>
-            index === 0 ? cell(column, row, text, style) : cell(column, row, "", 35)
+        const fullRow = (row, textValue, firstStyle, otherStyle, height) => addRow(row, columns.map((column, index) =>
+            cell(column, row, index === 0 ? textValue : "", index === 0 ? firstStyle : otherStyle)
         ), height);
 
-        ruleRow(6, "Evaporator Specification Sheet", 33, 18);
+        fullRow(6, "Evaporator Specification Sheet", 16, 17, 21);
         const header = [
             ["Customer:", project.customer], ["Project Name:", project.projectName],
             ["Quote #:", project.quoteNumber], ["Unit Location:", unit.location], ["Unit Tag:", unit.tag]
         ];
-        header.forEach(([label, value], index) => addRow(8 + index, [
-            cell("B", 8 + index, label, 3), cell("C", 8 + index, value, 38)
-        ]));
+        header.forEach(([label, value], index) => {
+            const row = 8 + index;
+            addRow(row, [cell("B", row, label, 15), cell("C", row, value, 19), cell("D", row, "", 25), cell("E", row, "", 25)]);
+            merges.push(`C${row}:E${row}`);
+        });
+        fullRow(13, "", 11, 11, 13.5);
 
         let row = 14;
+        let firstSection = true;
         // Two-column section: [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit]
-        const section = (title, lines, valueStyle) => {
-            ruleRow(row, title, 34, 15);
+        const section = (title, lines) => {
+            if (!firstSection) {
+                fullRow(row++, "", 31, 31, 13.5);
+            }
+            firstSection = false;
+            fullRow(row, title, 31, 31, 13.5);
+            merges.push(`A${row}:J${row}`);
             row += 2;
             for (const [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit] of lines) {
                 const cells = [];
                 if (leftLabel) {
-                    cells.push(cell("A", row, leftLabel, 25), cell("C", row, leftValue, valueStyle));
-                    if (leftUnit) cells.push(cell("D", row, leftUnit, 40));
+                    cells.push(cell("A", row, leftLabel, 32), cell("B", row, "", 32),
+                        cell("C", row, leftValue, 41, leftValue === "N/A" ? "" : leftUnit),
+                        cell("D", row, "", 41), cell("E", row, "", 41));
+                    merges.push(`A${row}:B${row}`, `C${row}:E${row}`);
                 }
                 if (rightLabel) {
-                    cells.push(cell("G", row, rightLabel, 25), cell("I", row, rightValue, valueStyle));
-                    if (rightUnit) cells.push(cell("J", row, rightUnit, 40));
+                    cells.push(cell("G", row, rightLabel, 32), cell("H", row, "", 32),
+                        cell("I", row, rightValue, 41, rightValue === "N/A" ? "" : rightUnit), cell("J", row, "", 41));
+                    merges.push(`G${row}:H${row}`, `I${row}:J${row}`);
                 }
                 addRow(row++, cells);
             }
@@ -562,7 +581,7 @@
             ["Target Air to Coil DT", design.targetTd, "°F", "Coil Rating Condition", design.ratingCondition, ""],
             ["Coil Temperature", design.coilTemperature, "°F", "Max Coil Face Velocity", design.maxFaceVelocity, "ft/min"],
             ["Refrigerant", design.refrigerant]
-        ], 3);
+        ]);
 
         const actual = spec.actual;
         section("ACTUAL CAPACITY", [
@@ -570,7 +589,7 @@
             ["BTUH per Air Unit", actual.btuhPerUnit, "BTUH", "Air Flow Rate", actual.airFlow, "cfm"],
             ["Tons / Air Unit (Traditional)", actual.tonsTraditional, "Tons", "Face Velocity", actual.faceVelocity, "fpm"],
             ["Tons / Air Unit (DTM)", actual.tonsDtm, "Tons"]
-        ], 3);
+        ]);
 
         const coil = spec.coil;
         section("COIL DESCRIPTION", [
@@ -585,14 +604,14 @@
             ["Coil Surface Area ft²", coil.surfaceArea, "", "Unit Width (in)", coil.width],
             ["Coil Volume ft³", coil.volume, "", "Unit Length (in)", coil.length],
             ["R717 Refrigerant Wt (lb)", coil.charge, "", "Unit Height (in)", coil.height]
-        ], 38);
+        ]);
 
         const defrost = spec.defrost;
         section("COIL CIRCUITING AND DEFROST", [
             ["Defrost Type", defrost.defrostType],
             ["Refrigerant Feed", defrost.feed],
             ["Coil Connection Hand", defrost.hand]
-        ], 38);
+        ]);
 
         const electrical = spec.electrical;
         section("ELECTRICAL DATA", [
@@ -600,15 +619,16 @@
             ["Motor(s) FLA per Fan", electrical.flaPerFan],
             ["Motor(s) FLA Total", electrical.flaTotal],
             ["Motor Wiring", electrical.wiring]
-        ], 38);
+        ]);
 
         const headerRows = templateXml.match(/<row r="1"[\s\S]*?(?=<row r="6")/)?.[0];
         if (!headerRows) throw new Error("The quote template header rows could not be found.");
+        const mergeXml = `<mergeCells count="${merges.length}">${merges.map(ref => `<mergeCell ref="${ref}"/>`).join("")}</mergeCells>`;
         // Column widths stay as in the Item EC sheet so the sheet is the same size and the logo is not stretched.
         return templateXml
             .replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:J${row}"/>`)
-            .replace(/<sheetData>[\s\S]*<\/sheetData>/, () => `<sheetData>${headerRows}${rows.join("")}</sheetData>`)
-            .replace(/<mergeCells[\s\S]*?<\/mergeCells>/, "");
+            .replace(/<mergeCells[\s\S]*?<\/mergeCells>/, "")
+            .replace(/<sheetData>[\s\S]*<\/sheetData>/, () => `<sheetData>${headerRows}${rows.join("")}</sheetData>${mergeXml}`);
     }
 
     async function makeItemSheets(files, project, units, itemSheet) {
@@ -925,7 +945,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261130-1500");
+        templateUrl.searchParams.set("v", "20261130-1600");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
