@@ -944,7 +944,7 @@ const cfStandardPanOptionId = "cf-drain-pan-standard";
 const cfPanCoverOptionIds = ["CF_Ins_Pan_Cover_MG", "CF_Ins_Pan_Cover_SS", "CF_SS_Pan_Cover"];
 const cfInsulatedPanOptionIds = ["CF_Ins_Pan_Cover_MG", "CF_Ins_Pan_Cover_SS"];
 const dtStandardPanOptionId = "dt-drain-pan-standard";
-const dtPanCoverOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_SS_Ins_Cover_HG", "DT_Pan_SS_Ins_Cover_EDL", "DT_Pan_Hygienic_IA", "DT_Pan_Hygienic_HG", "DT_Pan_Hygienic_EDL", "DT_Pan_FC_No_Cover"];
+const dtPanCoverOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_SS_Ins_Cover_HG", "DT_Pan_SS_Ins_Cover_EDL", "DT_Pan_Hygienic_IA", "DT_Pan_Hygienic_HG", "DT_Pan_Hygienic_EDL"];
 const dtInsulatedPanOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"];
 const hdgOptionId = "Internal_HDG_Plt";
 const legacyHdgOptionId = "hdg-internal-service-platform";
@@ -1531,14 +1531,14 @@ function getProductPricing(unit) {
         const basePrice = pricing?.basePrices?.[defrostKey];
         if (!pricing || !Number.isFinite(basePrice)) return null;
         // Pan options follow the database option codes: A/HGC/ED (IA_IHGC_IED), HGS/HGP/HTS/HTP (HGP_HGS_HTP_HTS) and EDL
-        // each have their own full coverage pan prices; "Full Coverage Drain Pan w/o Cover" covers A, HGC, ED and WD.
-        // Hot gas, HTS/HTP and EDL units include a riveted mill galvanized cover on the standard pan.
+        // each have their own full coverage pan prices. DT/DTX units only come with a full coverage pan: the base price
+        // includes "w/o Cover" (A, HGC, ED, WD) or a riveted mill galvanized cover (HGS, HGP, HTS, HTP, EDL).
         const includedCover = ["HGS", "HGP", "HTS", "HTP", "EDL"].includes(unit.defrostType);
         const panCoverOptions = {
-            A: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA", "DT_Pan_FC_No_Cover"],
-            HGC: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA", "DT_Pan_FC_No_Cover"],
-            ED: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA", "DT_Pan_FC_No_Cover"],
-            WD: ["DT_Pan_FC_No_Cover"],
+            A: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            HGC: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            ED: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            WD: [],
             HGS: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
             HGP: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
             HTS: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
@@ -1570,8 +1570,8 @@ function getProductPricing(unit) {
                 {
                     id: dtStandardPanOptionId,
                     label: includedCover
-                        ? "Standard Drain Pan w/ Riveted Mill Galv. Steel Insulated Cover (included)"
-                        : "Standard Drain Pan w/o Cover",
+                        ? "Full Coverage Drain Pan w/ Riveted Mill Galv. Steel Insulated Cover (included)"
+                        : "Full Coverage Drain Pan w/o Cover",
                     price: 0,
                     uom: "per Unit"
                 },
