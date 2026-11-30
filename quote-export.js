@@ -542,16 +542,10 @@
             addRow(row, [cell("B", row, label, 15), cell("C", row, value, 19), cell("D", row, "", 25), cell("E", row, "", 25)]);
             merges.push(`C${row}:E${row}`);
         });
-        fullRow(13, "", 11, 11, 13.5);
 
         let row = 14;
-        let firstSection = true;
         // Two-column section: [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit]
         const section = (title, lines) => {
-            if (!firstSection) {
-                fullRow(row++, "", 11, 11, 13.5);
-            }
-            firstSection = false;
             fullRow(row, title, 31, 31, 13.5);
             merges.push(`A${row}:J${row}`);
             row += 2;
@@ -945,7 +939,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261130-1630");
+        templateUrl.searchParams.set("v", "20261130-1700");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
