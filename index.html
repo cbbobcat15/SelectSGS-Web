@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-2020"></script>
+<script src="quote-export.js?v=20261130-2030"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1362,6 +1362,7 @@ function createHandRows(unit, counts, baseModel) {
         label.textContent = hand;
         label.style.cssText = "flex:0 0 22px;text-align:right;font-weight:bold;font-size:.78rem;align-self:center";
         const modelBox = document.createElement("strong");
+        modelBox.dataset.hand = hand;
         modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.68rem;white-space:nowrap;padding:3px 2px;overflow:hidden;display:flex;align-items:center;justify-content:center";
         modelBox.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${hand}`;
         const input = document.createElement("input");
@@ -2972,9 +2973,18 @@ optionsPanel.addEventListener("change", event => {
             options[index].optionId = select.value;
         }
         if (usesEvaporatorOptionLayout(activeUnit) && (index === 0 || isCfFamily(activeUnit) || isDtUnit(activeUnit))) {
-            const modelValue = document.querySelector("#unit-details-list .unit-detail-model strong");
-            if (modelValue) {
-                modelValue.textContent = getEvaporatorModelNumber(activeUnit);
+            const handModelBoxes = document.querySelectorAll("#unit-details-list .hand-count-editor strong[data-hand]");
+            if (handModelBoxes.length) {
+                // Both the RH and LH model numbers follow the selected options.
+                const baseModel = isDtUnit(activeUnit) ? getDtBaseModelNumber(activeUnit) : getCfBaseModelNumber(activeUnit);
+                for (const box of handModelBoxes) {
+                    box.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${box.dataset.hand}`;
+                }
+            } else {
+                const modelValue = document.querySelector("#unit-details-list .unit-detail-model strong");
+                if (modelValue) {
+                    modelValue.textContent = getEvaporatorModelNumber(activeUnit);
+                }
             }
         }
         saveQuotedUnits();
