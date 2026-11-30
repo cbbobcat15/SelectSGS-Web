@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1930"></script>
+<script src="quote-export.js?v=20261130-1950"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1352,17 +1352,17 @@ function renderUnitDetails(unitNumber) {
 function createHandRows(unit, counts, baseModel) {
     const container = document.createElement("div");
     container.className = "hand-count-editor";
-    container.style.cssText = "display:flex;flex-direction:column;gap:16px;margin-top:14px";
+    container.style.cssText = "display:flex;flex-direction:column;gap:12px;margin-top:14px";
     const inputs = {};
     for (const hand of ["RH", "LH"]) {
         const row = document.createElement("div");
         row.className = "unit-detail-model";
         row.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:8px";
         const label = document.createElement("span");
-        label.textContent = `${hand} Model Number`;
-        label.style.cssText = "flex:0 0 58px;text-align:right;font-weight:bold;font-size:.78rem";
+        label.textContent = `${hand} Model #`;
+        label.style.cssText = "flex:0 0 50px;text-align:right;font-weight:bold;font-size:.78rem";
         const modelBox = document.createElement("strong");
-        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.78rem;white-space:nowrap;padding:3px 2px";
+        modelBox.style.cssText = "flex:1 1 auto;min-width:0;text-align:center;font-size:.72rem;white-space:normal;overflow-wrap:anywhere;padding:3px 4px";
         modelBox.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${hand}`;
         const input = document.createElement("input");
         input.type = "number";
@@ -1372,7 +1372,7 @@ function createHandRows(unit, counts, baseModel) {
         input.value = String(hand === "RH" ? counts.rh : counts.lh);
         input.setAttribute("aria-label", `# of ${hand} Units`);
         input.title = `# of ${hand} Units (total ${counts.total})`;
-        input.style.cssText = "flex:0 0 64px;width:64px;margin:0;height:30px;text-align:center";
+        input.style.cssText = "flex:0 0 48px;width:48px;margin:0;padding:0 2px;height:26px;text-align:center;font-size:.85rem;box-sizing:border-box";
         row.append(label, modelBox, input);
         container.append(row);
         inputs[hand] = input;
