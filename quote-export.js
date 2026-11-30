@@ -386,7 +386,7 @@
             lines.push({
                 type: "unit",
                 quantity: cellCount,
-                description: `Line Item #${unit.unitNumber}: Location: ${unit.location} | Model #: ${unit.airUnitModelNumber ?? unit.model} | Cells: ${cellCount}`,
+                description: `Line Item #${unit.unitNumber}: Location: ${unit.location} | Model #: ${unit.airUnitModelNumber ?? unit.model}${unit.evaporatorSpec ? "" : ` | Cells: ${cellCount}`}`,
                 netEach: basePrice,
                 extended: basePrice * cellCount
             });
@@ -925,7 +925,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261130-1100");
+        templateUrl.searchParams.set("v", "20261130-1500");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
