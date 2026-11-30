@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1100"></script>
+<script src="quote-export.js?v=20261130-1600"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -944,7 +944,7 @@ const cfStandardPanOptionId = "cf-drain-pan-standard";
 const cfPanCoverOptionIds = ["CF_Ins_Pan_Cover_MG", "CF_Ins_Pan_Cover_SS", "CF_SS_Pan_Cover"];
 const cfInsulatedPanOptionIds = ["CF_Ins_Pan_Cover_MG", "CF_Ins_Pan_Cover_SS"];
 const dtStandardPanOptionId = "dt-drain-pan-standard";
-const dtPanCoverOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA", "DT_Pan_Hygienic_HG"];
+const dtPanCoverOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_SS_Ins_Cover_HG", "DT_Pan_SS_Ins_Cover_EDL", "DT_Pan_Hygienic_IA", "DT_Pan_Hygienic_HG", "DT_Pan_Hygienic_EDL"];
 const dtInsulatedPanOptionIds = ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"];
 const hdgOptionId = "Internal_HDG_Plt";
 const legacyHdgOptionId = "hdg-internal-service-platform";
@@ -1530,15 +1530,21 @@ function getProductPricing(unit) {
         const defrostKey = { A: "A_HGC", HGC: "A_HGC", HGS: "HGS_HGP", HGP: "HGS_HGP", HTS: "HTS_HTP", HTP: "HTS_HTP", WD: "WD", ED: "ED", EDL: "EDL" }[unit.defrostType];
         const basePrice = pricing?.basePrices?.[defrostKey];
         if (!pricing || !Number.isFinite(basePrice)) return null;
-        // Insulated covers upgrade A, HGC and ED units; hot gas and EDL units already include a mill galvanized cover and
-        // can upgrade to the hygienic cover. Water defrost has no pan cover prices.
-        const insulatedCoverDefrost = ["A", "HGC", "ED"].includes(unit.defrostType);
+        // Pan options follow the database option codes: A/HGC/ED (IA_IHGC_IED), HGS/HGP/HTS/HTP (HGP_HGS_HTP_HTS) and EDL
+        // each have their own full coverage pan prices. DT/DTX units only come with a full coverage pan: the base price
+        // includes "w/o Cover" (A, HGC, ED, WD) or the SS insulated cover (HGS, HGP, HTS, HTP, EDL).
         const includedCover = ["HGS", "HGP", "HTS", "HTP", "EDL"].includes(unit.defrostType);
-        const panCoverOptions = unit.defrostType === "WD"
-            ? []
-            : insulatedCoverDefrost
-                ? ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"]
-                : ["DT_Pan_Hygienic_HG"];
+        const panCoverOptions = {
+            A: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            HGC: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            ED: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
+            WD: [],
+            HGS: ["DT_Pan_Hygienic_HG"],
+            HGP: ["DT_Pan_Hygienic_HG"],
+            HTS: ["DT_Pan_Hygienic_HG"],
+            HTP: ["DT_Pan_Hygienic_HG"],
+            EDL: ["DT_Pan_Hygienic_EDL"]
+        }[unit.defrostType] ?? [];
         const electricDefrost = ["ED", "EDL"].includes(unit.defrostType);
         const sixRows = Number(unit.rowsDeep) === 6;
         const isOptionApplicable = id => {
@@ -1553,7 +1559,9 @@ function getProductPricing(unit) {
             if (id === "DT_Electric_Reheat" && !sixRows) return false;
             if (id === "DT_Brass_Distributor") return unit.coilMaterial === "HDG";
             if (id === "DT_TEV_Mount") return unit.coilMaterial === "CU" && unit.refrigerantFeed === "DX";
-            if (id === "DT_Coil_End_Covers") return ["ED", "EDL", "WD"].includes(unit.defrostType);
+            if (id === "DT_Coil_End_Covers") return unit.defrostType === "WD";
+            if (id === "DT_Coil_End_Covers_ED") return ["ED", "EDL"].includes(unit.defrostType);
+            if (id === "DT_Inverter_WD_Motor") return unit.defrostType === "WD";
             return true;
         };
         return {
@@ -1562,14 +1570,15 @@ function getProductPricing(unit) {
                 {
                     id: dtStandardPanOptionId,
                     label: includedCover
-                        ? "Standard Drain Pan w/ Mill Galv. Insulated Cover (included)"
-                        : "Standard Drain Pan (no cover)",
+                        ? "Full Coverage Drain Pan w/ SS Insulated Cover (included)"
+                        : "Full Coverage Drain Pan w/o Cover",
                     price: 0,
                     uom: "per Unit"
                 },
                 ...pricingData.optionDefinitions.flatMap((definition, index) => {
-                    const price = pricing.options?.[index];
-                    if (!price || !isOptionApplicable(definition.id)) return [];
+                    const price = pricing.options?.[index] ?? 0;
+                    // Some full coverage pans are $0 in the database (no cover, or included in the base price).
+                    if ((!price && !dtPanCoverOptionIds.includes(definition.id)) || !isOptionApplicable(definition.id)) return [];
                     return [{ ...definition, price, uom: "per Unit" }];
                 })
             ]

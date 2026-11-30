@@ -26,24 +26,29 @@ import openpyxl
 SHEETS = {"DTDS DTXDS": "S", "DTDC DTXDC": "C", "DTDA DTXDA": "A", "DTDB DTXDB": "B"}
 BASE = [("A_HGC", 2), ("HGS_HGP", 3), ("HTS_HTP", 4), ("WD", 5), ("ED", 6), ("EDL", 7)]
 # (id, label, sheet column index or ("fans", additions column index) or ("flat", cell) or ("perfan", cell))
-OPTIONS = [("DT_Pan_SS_Ins_Cover", "Full Coverage Drain Pan w/ SS Insulated Cover (IA/IHGC/IED)", 8),
-           ("DT_Pan_Hygienic_IA", "Full Coverage Drain Pan w/ Fully Welded SS Insulated Cover (Hygienic) (IA/IHGC/IED)", 9),
-           ("DT_Pan_Hygienic_HG", "Full Coverage Drain Pan w/ Fully Welded SS Insulated Cover (Hygienic) (HGP/HGS/HTP/HTS/EDL)", 10),
+OPTIONS = [("DT_Pan_SS_Ins_Cover", "Full Coverage Drain Pan w/ SS Insulated Cover", 8),
+           ("DT_Pan_SS_Ins_Cover_HG", "Full Coverage Drain Pan w/ SS Insulated Cover", ("none",)),
+           ("DT_Pan_SS_Ins_Cover_EDL", "Full Coverage Drain Pan w/ SS Insulated Cover", ("none",)),
+           ("DT_Pan_Hygienic_IA", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", 9),
+           ("DT_Pan_Hygienic_HG", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", 10),
+           ("DT_Pan_Hygienic_EDL", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", ("none",)),
            ("DT_SS_Casing", "Stainless Steel Casing", 11),
-           ("DT_Gold_Epoxy_Fins", "Gold Epoxy Pre-Coated Fins", 12),
-           ("DT_Electrofin", "Electrofin Coating", 13),
+           ("DT_Gold_Epoxy_Fins", "Gold Epoxy Pre-coated Fins", 12),
+           ("DT_Electrofin", "Electro Fin Coating", 13),
            ("DT_Heresite", "Heresite Coating", 14),
            ("DT_Two_Speed_Motor", "1/2 HP 3 Phase Two Speed Motor", 15),
-           ("DT_Inverter_Duty_Motor", "1/2 HP 3Ph Washdown Inverter Duty Motor", 16),
-           ("DT_Heat_Tape_115", "Heat Tape in Full Coverage Drain Pan Cover - 115 Volt", ("fans", 2)),
-           ("DT_Heat_Tape_230", "Heat Tape in Full Coverage Drain Pan Cover - 230 Volt", ("fans", 2)),
+           ("DT_Inverter_Duty_Motor", "Inverter Ready Motors", 16),
+           ("DT_Inverter_WD_Motor", "Inverter Ready & White Wash Down Combo Motors", ("none",)),
+           ("DT_Heat_Tape_115", "Heat Tape In Full Coverage Drain Pan Cover 115 Volt", ("fans", 2)),
+           ("DT_Heat_Tape_230", "Heat Tape In Full Coverage Drain Pan Cover 230 Volt", ("fans", 2)),
            ("DT_Long_Throw_Adapter", "Long Throw Adapter", ("fans", 3)),
            ("DT_SS_Fan_Guard", "SS Fan Guard & Belly Band", ("fans", 4)),
-           ("DT_Electric_Reheat", "4.65 KW Electric Reheat Per Fan Section (6 Rows Only)", ("perfan", "H118")),
+           ("DT_Electric_Reheat", "4.65 KW Electric Reheat Per Fan (6 Rows only)", ("perfan", "H118")),
            ("DT_Add_Hdrs_HGR", "Add'l Set of Hdrs for Hot Gas Reheat, or Distributor & Hdr", ("flat", "H119")),
            ("DT_Brass_Distributor", "Brass Distributor on Steel Coil", ("none",)),
-           ("DT_TEV_Mount", "Mounted TEV (Copper Coils Only)", ("none",)),
-           ("DT_Coil_End_Covers", "Coil End Covers (ED/EDL/WD)", ("none",)),
+           ("DT_TEV_Mount", "Mounted TEV copper coils only", ("none",)),
+           ("DT_Coil_End_Covers", "Coil End Covers", ("none",)),
+           ("DT_Coil_End_Covers_ED", "Coil End Covers for Electric Defrost", ("none",)),
            # Required with the HGR reheat coil selection (REHEAT_CODE = HGR in the database), as on the BTR.
            ("DT_Add_Head_HGR", "Add'l Set of Headers for Hot Gas Reheat", ("none",))]
 
@@ -69,12 +74,16 @@ DB_BASE_CODES = {"A_HGC": ("Base_A", "Base_HGC"), "HGS_HGP": ("Base_HGS", "Base_
                  "WD": ("Base_WD",), "ED": ("Base_ED",), "EDL": ("Base_EDL",)}
 # Option id -> database option code. Heat tape, long throw and gold epoxy prices already include the fan count in the
 # database; electric reheat is a per fan section price. SS fan guard is not in the database (price list value).
-DB_OPTION_MAP = {"DT_Pan_SS_Ins_Cover": "FCPan_SS_IA_IHGC_IED", "DT_Pan_Hygienic_IA": "FCPan_SS_Welded_IA_IHGC_IED",
-                 "DT_Pan_Hygienic_HG": "FCPan_SS_Welded_HGP_HGS_HTP_HTS", "DT_SS_Casing": "SS_Casing",
+DB_OPTION_MAP = {"DT_Pan_SS_Ins_Cover": "FCPan_SS_IA_IHGC_IED", "DT_Pan_SS_Ins_Cover_HG": "FCPan_SS_HGP_HGS_HTP_HTS",
+                 "DT_Pan_SS_Ins_Cover_EDL": "FCPan_SS_EDL", "DT_Pan_Hygienic_IA": "FCPan_SS_Welded_IA_IHGC_IED",
+                 "DT_Pan_Hygienic_HG": "FCPan_SS_Welded_HGP_HGS_HTP_HTS", "DT_Pan_Hygienic_EDL": "FCPan_SS_Welded_EDL",
+                 "DT_SS_Casing": "SS_Casing",
                  "DT_Gold_Epoxy_Fins": "Gold_Epx_Pre", "DT_Electrofin": "Elec_Fin_Coat", "DT_Heresite": "Heresite_C",
                  "DT_Two_Speed_Motor": "Motor_Eff_0.5_2S", "DT_Inverter_Duty_Motor": "inv_ready_mtr",
+                 "DT_Inverter_WD_Motor": "inv_ready_mtr_WD",
                  "DT_Heat_Tape_115": "FCPan_HeatTape_115", "DT_Heat_Tape_230": "FCPan_HeatTape_230",
-                 "DT_Brass_Distributor": "Brass_Distr", "DT_TEV_Mount": "TEV_Mount", "DT_Coil_End_Covers": "Coil_End_Covers", "DT_Add_Head_HGR": "Add_Head_HGR",
+                 "DT_Brass_Distributor": "Brass_Distr", "DT_TEV_Mount": "TEV_Mount", "DT_Coil_End_Covers": "Coil_End_Covers",
+                 "DT_Coil_End_Covers_ED": "Coil_End_Covers_ED", "DT_Add_Head_HGR": "Add_Head_HGR",
                  "DT_Long_Throw_Adapter": "Long_Throw",
                  "DT_Electric_Reheat": "Reheat_per_Fan_6R", "DT_Add_Hdrs_HGR": "Add_Head_HGR_D"}
 
