@@ -1532,18 +1532,18 @@ function getProductPricing(unit) {
         if (!pricing || !Number.isFinite(basePrice)) return null;
         // Pan options follow the database option codes: A/HGC/ED (IA_IHGC_IED), HGS/HGP/HTS/HTP (HGP_HGS_HTP_HTS) and EDL
         // each have their own full coverage pan prices. DT/DTX units only come with a full coverage pan: the base price
-        // includes "w/o Cover" (A, HGC, ED, WD) or a riveted mill galvanized cover (HGS, HGP, HTS, HTP, EDL).
+        // includes "w/o Cover" (A, HGC, ED, WD) or the SS insulated cover (HGS, HGP, HTS, HTP, EDL).
         const includedCover = ["HGS", "HGP", "HTS", "HTP", "EDL"].includes(unit.defrostType);
         const panCoverOptions = {
             A: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
             HGC: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
             ED: ["DT_Pan_SS_Ins_Cover", "DT_Pan_Hygienic_IA"],
             WD: [],
-            HGS: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
-            HGP: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
-            HTS: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
-            HTP: ["DT_Pan_SS_Ins_Cover_HG", "DT_Pan_Hygienic_HG"],
-            EDL: ["DT_Pan_SS_Ins_Cover_EDL", "DT_Pan_Hygienic_EDL"]
+            HGS: ["DT_Pan_Hygienic_HG"],
+            HGP: ["DT_Pan_Hygienic_HG"],
+            HTS: ["DT_Pan_Hygienic_HG"],
+            HTP: ["DT_Pan_Hygienic_HG"],
+            EDL: ["DT_Pan_Hygienic_EDL"]
         }[unit.defrostType] ?? [];
         const electricDefrost = ["ED", "EDL"].includes(unit.defrostType);
         const sixRows = Number(unit.rowsDeep) === 6;
@@ -1570,7 +1570,7 @@ function getProductPricing(unit) {
                 {
                     id: dtStandardPanOptionId,
                     label: includedCover
-                        ? "Full Coverage Drain Pan w/ Riveted Mill Galv. Steel Insulated Cover (included)"
+                        ? "Full Coverage Drain Pan w/ SS Insulated Cover (included)"
                         : "Full Coverage Drain Pan w/o Cover",
                     price: 0,
                     uom: "per Unit"

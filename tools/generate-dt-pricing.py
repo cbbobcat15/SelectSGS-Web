@@ -26,9 +26,9 @@ import openpyxl
 SHEETS = {"DTDS DTXDS": "S", "DTDC DTXDC": "C", "DTDA DTXDA": "A", "DTDB DTXDB": "B"}
 BASE = [("A_HGC", 2), ("HGS_HGP", 3), ("HTS_HTP", 4), ("WD", 5), ("ED", 6), ("EDL", 7)]
 # (id, label, sheet column index or ("fans", additions column index) or ("flat", cell) or ("perfan", cell))
-OPTIONS = [("DT_Pan_SS_Ins_Cover", "Full Coverage Drain Pan w/ Riveted SS Insulated Cover", 8),
-           ("DT_Pan_SS_Ins_Cover_HG", "Full Coverage Drain Pan w/ Riveted SS Insulated Cover", ("none",)),
-           ("DT_Pan_SS_Ins_Cover_EDL", "Full Coverage Drain Pan w/ Riveted SS Insulated Cover", ("none",)),
+OPTIONS = [("DT_Pan_SS_Ins_Cover", "Full Coverage Drain Pan w/ SS Insulated Cover", 8),
+           ("DT_Pan_SS_Ins_Cover_HG", "Full Coverage Drain Pan w/ SS Insulated Cover", ("none",)),
+           ("DT_Pan_SS_Ins_Cover_EDL", "Full Coverage Drain Pan w/ SS Insulated Cover", ("none",)),
            ("DT_Pan_Hygienic_IA", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", 9),
            ("DT_Pan_Hygienic_HG", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", 10),
            ("DT_Pan_Hygienic_EDL", "Full Coverage Drain Pan w/ Welded SS Insulated Cover (Hygienic)", ("none",)),
