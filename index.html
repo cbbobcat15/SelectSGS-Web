@@ -897,7 +897,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-1800"></script>
+<script src="quote-export.js?v=20261130-1830"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1329,7 +1329,10 @@ function renderUnitDetails(unitNumber) {
         details.append(columns, model);
     } else if (isStc || isCf || isDt) {
         model.querySelector("span").textContent = "Model Number";
-        modelValue.textContent = isDt ? getDtModelNumber(unit) : isCf ? getCfModelNumber(unit) : getStcModelNumber(unit);
+        // RH and LH model numbers are shown on separate lines, RH first.
+        modelValue.style.whiteSpace = "pre-line";
+        modelValue.textContent = (isDt ? getDtModelNumber(unit) : isCf ? getCfModelNumber(unit) : getStcModelNumber(unit))
+            .replace(" / ", "\n");
         details.append(columns, model);
         const handCounts = getHandCounts(unit);
         if (handCounts) details.append(createHandCountEditor(unit, handCounts));
@@ -1347,9 +1350,9 @@ function renderUnitDetails(unitNumber) {
 function createHandCountEditor(unit, counts) {
     const editor = document.createElement("div");
     editor.className = "hand-count-editor";
-    editor.style.cssText = "display:flex;flex-direction:row;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px;font-weight:bold";
+    editor.style.cssText = "display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:12px;font-weight:bold";
     const title = document.createElement("span");
-    title.textContent = `RH / LH Units (total ${counts.total}):`;
+    title.textContent = `Units by Hand (total ${counts.total})`;
     editor.append(title);
 
     const makeInput = (labelText, value) => {
