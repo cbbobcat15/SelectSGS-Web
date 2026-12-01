@@ -554,6 +554,18 @@
             overflow-x: auto;
         }
 
+        .option-scroll {
+            overflow-y: auto;
+        }
+
+        .option-scroll thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #f3f3f3;
+            box-shadow: 0 1px 0 #8797a5;
+        }
+
         .option-table {
             width: 100%;
             min-width: 500px;
@@ -968,7 +980,7 @@
                     <tbody id="drain-pan-row"></tbody>
                 </table>
             </div>
-            <div class="option-table-wrapper">
+            <div id="selectable-options-wrapper" class="option-table-wrapper option-scroll">
                 <table class="option-table">
                     <thead>
                         <tr><th scope="col">Selectable Options</th><th scope="col">Qty</th><th scope="col">UOM</th><th scope="col">List</th><th scope="col">Net</th></tr>
@@ -1831,10 +1843,25 @@ function getOptionUom(unit, pricing) {
     return usesEvaporatorOptionLayout(unit) ? "per Unit" : pricing?.uom ?? "—";
 }
 
-function getUnitOptionLineCount(unit) {
+// Option rows grow like the line items: the default number of rows is shown, and one more empty row is added
+// whenever every row is filled (up to a limit). Empty trailing rows beyond the default are removed again.
+const maxOptionLineCount = 60;
+const visibleOptionRowCount = 10;
+
+function getDefaultOptionLineCount(unit) {
     if (isDtUnit(unit)) return dtSelectableOptionLineCount + 1;
     if (isCfFamily(unit)) return cfSelectableOptionLineCount + 1;
     return usesEvaporatorOptionLayout(unit) ? btrSelectableOptionLineCount + 1 : optionLineCount;
+}
+
+function getUnitOptionLineCount(unit) {
+    let lastFilled = -1;
+    if (Array.isArray(unit.options)) {
+        unit.options.forEach((option, index) => {
+            if (option?.optionId) lastFilled = index;
+        });
+    }
+    return Math.min(maxOptionLineCount, Math.max(getDefaultOptionLineCount(unit), lastFilled + 2));
 }
 
 function getUnitOptions(unit) {
@@ -2069,6 +2096,35 @@ function renderOptionRows(options, unit) {
 
     if (isBtr) renderWriteInOptions(unit);
     refreshOptionGrips();
+    sizeOptionScroll();
+}
+
+const selectableOptionsWrapper = document.getElementById("selectable-options-wrapper");
+
+// Ten option rows show at once; more rows scroll inside the table.
+function sizeOptionScroll() {
+    const rows = [...optionRows.children];
+    if (rows.length <= visibleOptionRowCount) {
+        selectableOptionsWrapper.style.maxHeight = "";
+        return;
+    }
+    const headerHeight = selectableOptionsWrapper.querySelector("thead").offsetHeight;
+    const rowsHeight = rows.slice(0, visibleOptionRowCount).reduce((sum, row) => sum + row.offsetHeight, 0);
+    selectableOptionsWrapper.style.maxHeight = `${headerHeight + rowsHeight + 2}px`;
+}
+
+// Adds (or removes) trailing empty rows after an edit so there is always exactly one empty row after the last
+// filled one, beyond the default number of rows.
+function syncOptionRows(unit) {
+    const isBtr = usesEvaporatorOptionLayout(unit);
+    const expectedRows = getUnitOptionLineCount(unit) - (isBtr ? 1 : 0);
+    if (optionRows.children.length === expectedRows) return false;
+    const options = getUnitOptions(unit);
+    const scrollTop = selectableOptionsWrapper.scrollTop;
+    renderOptionRows(options, unit);
+    selectableOptionsWrapper.scrollTop = scrollTop;
+    optionRows.lastElementChild?.scrollIntoView({ block: "nearest" });
+    return true;
 }
 
 function renderWriteInOptions(unit) {
@@ -3236,6 +3292,9 @@ optionsPanel.addEventListener("change", event => {
             }
         }
         saveQuotedUnits();
+        if (syncOptionRows(activeUnit)) {
+            optionRows.querySelector(`[data-option-select="${index}"]`)?.focus({ preventScroll: true });
+        }
         updateQuotePrices();
         refreshOptionGrips();
         return;
