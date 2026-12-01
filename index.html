@@ -1450,7 +1450,7 @@ function renderUnitDetails(unitNumber) {
         columns.append(group);
     }
     if (isBtr) {
-        model.querySelector("span").textContent = "Air Unit Model Number";
+        model.querySelector("span").textContent = "Model Number";
         modelValue.textContent = getBtrAirUnitModelNumber(unit);
         details.append(columns, model);
     } else if (isStc || isCf || isDt) {
@@ -1504,6 +1504,11 @@ function createHandRows(unit, counts, baseModel) {
         container.append(row);
         inputs[hand] = input;
     }
+    // Same "Model Number" caption as the other evaporators, under the model number boxes.
+    const caption = document.createElement("span");
+    caption.textContent = "Model Number";
+    caption.style.cssText = "text-align:center;font-size:.78rem;font-weight:normal;margin-top:-8px";
+    container.append(caption);
     const apply = changed => {
         const clamp = value => Math.min(counts.total, Math.max(0, Math.floor(Number(value)) || 0));
         const lh = changed === "RH" ? counts.total - clamp(inputs.RH.value) : clamp(inputs.LH.value);
