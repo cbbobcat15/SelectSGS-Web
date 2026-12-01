@@ -1316,7 +1316,7 @@ function renderUnitDetails(unitNumber) {
     // Actual capacity shown as the unit's real tons of refrigeration (rated BTUH/TD x target TD / 12,000).
     const actualTrValue = Number(unit.coilCapacity) * Number(unit.targetTd) / 12000;
     const actualTr = Number.isFinite(actualTrValue) && unit.coilCapacity != null
-        ? `${actualTrValue.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} TR`
+        ? `${actualTrValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TR`
         : undefined;
     const primaryFields = isBtr ? [
         ["Number of AHU", unit.numberOfEvaporators],
