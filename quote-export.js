@@ -383,10 +383,7 @@
             const cellCount = Number.isSafeInteger(Number(unit.cellCount)) && Number(unit.cellCount) >= 1
                 ? Number(unit.cellCount)
                 : 1;
-            // RH / LH evaporators are quoted as one line per hand, each with its own model number and quantity.
-            const unitLines = unit.handLines?.length
-                ? unit.handLines.map(line => ({ quantity: line.quantity, model: line.model, cells: null }))
-                : [{ quantity: cellCount, model: unit.airUnitModelNumber ?? unit.model, cells: unit.evaporatorSpec ? null : cellCount }];
+            const unitLines = [{ quantity: cellCount, model: unit.airUnitModelNumber ?? unit.model, cells: unit.evaporatorSpec ? null : cellCount }];
             for (const unitLine of unitLines) {
                 lines.push({
                     type: "unit",
@@ -592,19 +589,36 @@
         ]);
 
         const coil = spec.coil;
-        section("COIL DESCRIPTION", [
-            ["Model", coil.model, "", "Est. Shipping Weight Lbs", coil.weight],
-            ["Unit Type", coil.unitType, "", "Fan Diameter", coil.fanDiameter],
-            ["Tube Diameter", coil.tubeDiameter, "", "Fan Type", coil.fanType],
-            ["Cooling Material", coil.material, "", "Number of Fans", coil.fans],
-            ["Cooling Rows Deep", coil.rows, "", "Fan HP", coil.fanHp],
-            ["Fins Per Inch", coil.fpi, "", "Motor HP", coil.motorHp],
-            ["Variable FPI", coil.variableFpi, "", "Motor Speed rpm", coil.motorRpm],
-            ["Coil Face Area ft²", coil.faceArea, "", "Motor Description", coil.motorDescription],
-            ["Coil Surface Area ft²", coil.surfaceArea, "", "Unit Width (in)", coil.width],
-            ["Coil Volume ft³", coil.volume, "", "Unit Length (in)", coil.length],
-            ["R717 Refrigerant Wt (lb)", coil.charge, "", "Unit Height (in)", coil.height]
-        ]);
+        const coilLeft = [
+            ["Model", coil.model],
+            ...(coil.handArrangement ? [["Hand Arrangement", coil.handArrangement]] : []),
+            ["Unit Type", coil.unitType],
+            ["Tube Diameter", coil.tubeDiameter],
+            ["Cooling Material", coil.material],
+            ["Cooling Rows Deep", coil.rows],
+            ["Fins Per Inch", coil.fpi],
+            ["Variable FPI", coil.variableFpi],
+            ["Coil Face Area ft²", coil.faceArea],
+            ["Coil Surface Area ft²", coil.surfaceArea],
+            ["Coil Volume ft³", coil.volume],
+            ["R717 Refrigerant Wt (lb)", coil.charge]
+        ];
+        const coilRight = [
+            ["Est. Shipping Weight Lbs", coil.weight],
+            ["Fan Diameter", coil.fanDiameter],
+            ["Fan Type", coil.fanType],
+            ["Number of Fans", coil.fans],
+            ["Fan HP", coil.fanHp],
+            ["Motor HP", coil.motorHp],
+            ["Motor Speed rpm", coil.motorRpm],
+            ["Motor Description", coil.motorDescription],
+            ["Unit Width (in)", coil.width],
+            ["Unit Length (in)", coil.length],
+            ["Unit Height (in)", coil.height]
+        ];
+        section("COIL DESCRIPTION", coilLeft.map((left, index) =>
+            coilRight[index] ? [left[0], left[1], "", coilRight[index][0], coilRight[index][1]] : [left[0], left[1]]
+        ));
 
         const defrost = spec.defrost;
         section("COIL CIRCUITING AND DEFROST", [
@@ -945,7 +959,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261130-2200");
+        templateUrl.searchParams.set("v", "20261130-2330");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
