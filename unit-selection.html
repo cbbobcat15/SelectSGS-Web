@@ -354,6 +354,36 @@
             overflow-wrap: anywhere;
         }
 
+        /* Laptop screens: tighter vertical spacing so the selection form needs less scrolling. */
+        @media (max-width: 1500px), (max-height: 900px) {
+            body {
+                padding: 14px;
+            }
+
+            .container {
+                padding: 20px 24px;
+            }
+
+            label {
+                margin-top: 8px;
+            }
+
+            input {
+                padding: 6px 8px;
+                margin-top: 3px;
+            }
+
+            .btr-selection-section h2,
+            .btr-input-column h2 {
+                margin: 12px 0 0;
+                font-size: 1.15rem;
+            }
+
+            .btr-results-panel {
+                margin-top: 14px;
+            }
+        }
+
         @media (max-width: 700px) {
             .btr-design-layout {
                 grid-template-columns: minmax(0, 1fr);
