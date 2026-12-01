@@ -1731,7 +1731,12 @@ function getProductPricing(unit) {
                     price: 0,
                     uom: "per Unit"
                 },
-                ...(pricing.options ?? []).map(option => ({ ...option, uom: "per Unit" }))
+                // Pan cover wording matches the CF and FL evaporators.
+                ...(pricing.options ?? []).map(option => ({
+                    ...option,
+                    label: option.id === "Insulated_Pan_Cover" ? "Standard Drain Pan w/ Mill Galv. Insulated Cover" : option.label,
+                    uom: "per Unit"
+                }))
             ]
         };
     }
