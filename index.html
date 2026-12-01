@@ -407,7 +407,7 @@
 
         .line-item-actions {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             justify-content: flex-end;
             gap: 8px;
             margin-top: 12px;
@@ -418,7 +418,26 @@
         }
 
         .line-item-actions button {
+            flex: 0 1 auto;
+            min-width: 0;
             margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (max-width: 1500px) {
+            .line-item-actions button {
+                padding: 8px 10px;
+                font-size: .85rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .line-item-actions button {
+                padding: 8px 5px;
+                font-size: .72rem;
+            }
         }
 
         .unit-details {
@@ -958,8 +977,8 @@
             <p id="quote-total" class="quote-total"></p>
             <p id="quote-pricing-error" class="price-note" role="alert" hidden></p>
             <div id="line-item-actions" class="line-item-actions" hidden>
-                <button id="copy-line-item" type="button"></button>
                 <button id="edit-line-item" type="button"></button>
+                <button id="copy-line-item" type="button"></button>
                 <button id="delete-line-item" type="button"></button>
             </div>
         </section>
