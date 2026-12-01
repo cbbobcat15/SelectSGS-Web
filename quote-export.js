@@ -585,7 +585,12 @@
             ["Rated Coil Capacity", actual.ratedCapacity, "BTUH/TD", "External Static Pressure", actual.esp, '" W.C.'],
             ["BTUH per Air Unit", actual.btuhPerUnit, "BTUH", "Air Flow Rate", actual.airFlow, "cfm"],
             ["Tons / Air Unit (Traditional)", actual.tonsTraditional, "Tons", "Face Velocity", actual.faceVelocity, "fpm"],
-            ["Tons / Air Unit (DTM)", actual.tonsDtm, "Tons"]
+            ["Tons / Air Unit (DTM)", actual.tonsDtm, "Tons"],
+            // CF and FL: fan speed and bhp required at the external static pressure above.
+            ...(actual.totalStaticPressure === undefined ? [] : [
+                ["Internal Pressure Drop", actual.internalDrop, '" W.C.', "Total Static Pressure", actual.totalStaticPressure, '" W.C.'],
+                ["Required Fan Speed", actual.fanRpm, "rpm", "Required BHP per Fan", actual.bhpPerFan, "bhp"]
+            ])
         ]);
 
         const coil = spec.coil;
@@ -959,7 +964,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261201-0100");
+        templateUrl.searchParams.set("v", "20261201-1200");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
