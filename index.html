@@ -1031,7 +1031,7 @@
 <script src="cf-product-pricing.js?v=20261124-1900"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261130-2200"></script>
+<script src="quote-export.js?v=20261130-2330"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -2495,7 +2495,12 @@ function buildEvaporatorSpec(unit) {
             faceVelocity: round(Number(faceVelocity), 0)
         },
         coil: {
-            model: getEvaporatorModelNumber(unit),
+            model: isDtUnit(unit) ? getDtBaseModelNumber(unit)
+                : isCfFamily(unit) ? getCfBaseModelNumber(unit)
+                    : getEvaporatorModelNumber(unit),
+            handArrangement: getHandCounts(unit)
+                ? `${getHandCounts(unit).lh} LH & ${getHandCounts(unit).rh} RH`
+                : undefined,
             unitType,
             tubeDiameter: tube,
             material: evaporatorMaterialDescriptions[unit.coilMaterial] ?? orNA(unit.coilMaterial),
@@ -2542,22 +2547,18 @@ exportQuoteButton.addEventListener("click", async () => {
                 location: row.querySelector('[data-unit-field="location"]').value,
                 tag: row.querySelector('[data-unit-field="tag"]').value,
                 evaporatorSpec: isEvaporatorUnit(unit) ? buildEvaporatorSpec(unit) : undefined,
+                // The quote shows the model number without the hand arrangement; RH/LH counts go on the rating sheet.
                 airUnitModelNumber: unit.productLine === "BTR"
                     ? getBtrAirUnitModelNumber(unit)
                     : unit.productLine === "STC"
                         ? getStcModelNumber(unit)
                         : isDtUnit(unit)
-                            ? getDtModelNumber(unit)
+                            ? getDtBaseModelNumber(unit)
                             : isCfFamily(unit)
-                            ? getCfModelNumber(unit)
+                            ? getCfBaseModelNumber(unit)
                             : unit.model,
                 baseNetPrice: (productPricing?.basePrice ?? (Number(unit.price) || 0)) * costMultiplier,
                 cellCount: getUnitCellCount(unit),
-                handLines: isDtUnit(unit)
-                    ? getHandModelNumbers(unit, getDtBaseModelNumber(unit))
-                    : isCfFamily(unit)
-                        ? getHandModelNumbers(unit, getCfBaseModelNumber(unit))
-                        : undefined,
                 options: [
                     ...getUnitOptions(unit)
                         .filter(option => option.optionId)
