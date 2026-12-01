@@ -1737,6 +1737,11 @@ function deleteSelectedLineItem() {
     updateQuotePrices();
 }
 
+// Options priced "per Unit" or "per Cell" apply to every unit on the line, so their quantity scales with the unit quantity.
+function getOptionQuantityMultiplier(uom, cellCount) {
+    return uom === "per Unit" || uom === "per Cell" ? cellCount : 1;
+}
+
 function getUnitLinePrice(unit) {
     const productPricing = getProductPricing(unit);
     if (isPricedProductLine(unit) && !productPricing) return null;
@@ -1747,13 +1752,13 @@ function getUnitLinePrice(unit) {
         if (!option.optionId) return sum;
         const pricing = getOptionPricing(unit, option.optionId);
         if (!pricing) return sum;
-        const optionCount = option.quantity * (getOptionUom(unit, pricing) === "per Cell" ? cellCount : 1);
+        const optionCount = option.quantity * getOptionQuantityMultiplier(getOptionUom(unit, pricing), cellCount);
         return sum + optionCount * pricing.price * costMultiplier;
     }, 0);
     const writeInOptionNet = usesEvaporatorOptionLayout(unit)
         ? getUnitWriteInOptions(unit).reduce((sum, option) =>
             option.description.trim() && option.quantity > 0
-                ? sum + option.quantity * option.listPrice * costMultiplier
+                ? sum + option.quantity * cellCount * option.listPrice * costMultiplier
                 : sum, 0)
         : 0;
     return basePrice * cellCount * costMultiplier + optionNet + writeInOptionNet;
@@ -2726,7 +2731,7 @@ exportQuoteButton.addEventListener("click", async () => {
                             return {
                                 ...option,
                                 quantity: option.quantity *
-                                    (getOptionUom(unit, optionPricing) === "per Cell" ? getUnitCellCount(unit) : 1),
+                                    getOptionQuantityMultiplier(getOptionUom(unit, optionPricing), getUnitCellCount(unit)),
                                 optionId: optionPricing.label,
                                 netEachPrice: optionPricing.price * costMultiplier
                             };
@@ -2735,7 +2740,7 @@ exportQuoteButton.addEventListener("click", async () => {
                         ? getUnitWriteInOptions(unit)
                             .filter(option => option.description.trim() && option.quantity > 0)
                             .map(option => ({
-                                quantity: option.quantity,
+                                quantity: option.quantity * getUnitCellCount(unit),
                                 optionId: option.description.trim(),
                                 netEachPrice: option.listPrice * costMultiplier
                             }))
