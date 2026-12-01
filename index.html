@@ -1683,7 +1683,6 @@ function getProductPricing(unit) {
             option.id === "FCPan_SS_Welded_IA_IHGC_IED"
         );
         if (!hygienicCoverPricing) return null;
-        const includedInBase = ["A", "HGC", "HTS", "HTP", "HGS", "HGP"].includes(unit.defrostType);
         const drainPanOptions = [
             {
                 id: btrNoCoverOptionId,
@@ -1693,7 +1692,7 @@ function getProductPricing(unit) {
             },
             {
                 id: btrInsulatedCoverOptionId,
-                label: `Full Coverage Drain Pan w/ SS Insulated Cover${includedInBase ? " (included in base price)" : ""}`,
+                label: "Full Coverage Drain Pan w/ SS Insulated Cover",
                 price: 0,
                 uom: "per Unit"
             },
@@ -1787,7 +1786,7 @@ function getProductPricing(unit) {
                 {
                     id: dtStandardPanOptionId,
                     label: includedCover
-                        ? "Full Coverage Drain Pan w/ SS Insulated Cover (included)"
+                        ? "Full Coverage Drain Pan w/ SS Insulated Cover"
                         : "Full Coverage Drain Pan w/o Cover",
                     price: 0,
                     uom: "per Unit"
@@ -1825,7 +1824,7 @@ function getProductPricing(unit) {
                 {
                     id: cfStandardPanOptionId,
                     label: includedCover
-                        ? "Standard Drain Pan w/ Mill Galv. Insulated Cover (included)"
+                        ? "Standard Drain Pan w/ Mill Galv. Insulated Cover"
                         : "Standard Drain Pan (no cover)",
                     price: 0,
                     uom: "per Unit"
