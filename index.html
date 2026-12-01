@@ -417,27 +417,19 @@
             display: none;
         }
 
+        .line-item-actions {
+            container-type: inline-size;
+        }
+
+        /* Text scales with the width of the panel so all three buttons always fit on one row. */
         .line-item-actions button {
-            flex: 0 1 auto;
+            flex: 1 1 auto;
             min-width: 0;
             margin: 0;
+            padding: 8px 6px;
+            font-size: clamp(.5rem, 2.5cqw, .9rem);
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (max-width: 1500px) {
-            .line-item-actions button {
-                padding: 8px 10px;
-                font-size: .85rem;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .line-item-actions button {
-                padding: 8px 5px;
-                font-size: .72rem;
-            }
+            overflow: visible;
         }
 
         .unit-details {
