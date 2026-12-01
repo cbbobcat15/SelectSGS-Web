@@ -1175,7 +1175,7 @@ function getCfBaseModelNumber(unit) {
         ED: insulatedPanSelected ? "IED" : "ED"
     }[unit.defrostType] ?? unit.defrostType;
     const coating = selectedIds.includes("CF_Electrofin") ? "-EF" : selectedIds.includes("CF_Heresite") ? "-HC" : "";
-    const rowsAndFpi = `${unit.faceArea}${unit.rowsDeep}-${unit.finsPerInch}-${unit.fanHp}`;
+    const rowsAndFpi = `${unit.faceArea}${unit.rowsDeep}-${unit.finsPerInch}-${getEffectiveFanHp(unit)}`;
     return `${unit.productLine}${unit.tube}${materialCode}${unit.fans}${unit.fanSize}-${rowsAndFpi}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${coating}`;
 }
 
@@ -1346,7 +1346,7 @@ function renderUnitDetails(unitNumber) {
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["Rated ESP", unit.esp == null ? undefined : `${unit.esp}"`],
         ["Fan quantity", unit.fans],
-        ["Fan motor(s)", unit.fanHp == null ? undefined : `${unit.fanHp.toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
+        ["Fan motor(s)", unit.fanHp == null ? undefined : `${getEffectiveFanHp(unit).toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
         ["Coil tube diameter", unit.tube === "E" ? `1"` : `3/4"`]
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
@@ -1478,6 +1478,36 @@ function renderUnitDetails(unitNumber) {
     updateQuotePrices();
 }
 
+const cfMotorUpsizeOptionId = "CF_Motor_Upsize";
+
+// When the required bhp per fan is above the rated motor HP, the next standard motor size is required. The price list's
+// "CF FL Std Mtr Adds" table gives the adder from the rated motor to the larger one, per motor.
+function getMotorUpgrade(unit) {
+    if (!isCfFamily(unit)) return null;
+    const fan = getFanPerformance(unit);
+    if (fan?.status !== "ok" || !fan.overMotor) return null;
+    const pricingData = unit.productLine === "FL" ? window.selectSgsFlProductPricing : window.selectSgsCfProductPricing;
+    const standardHp = pricingData?.models?.[unit.pricingModel]?.standardHp;
+    const adders = pricingData?.motorAdders?.[String(standardHp)];
+    if (!adders) return null;
+    const sizes = Object.keys(adders).map(Number).sort((a, b) => a - b);
+    const hp = sizes.find(size => size >= fan.bhpPerFan - 1e-9);
+    const ratedAdder = adders[String(unit.fanHp)];
+    if (hp === undefined || hp <= unit.fanHp || !Number.isFinite(ratedAdder) || !Number.isFinite(adders[String(hp)])) return null;
+    const perMotor = Math.round((adders[String(hp)] - ratedAdder) * 100) / 100;
+    return { hp, ratedHp: unit.fanHp, price: Math.round(perMotor * unit.fans * 100) / 100 };
+}
+
+function getEffectiveFanHp(unit) {
+    return getMotorUpgrade(unit)?.hp ?? unit.fanHp;
+}
+
+// The second option line is locked when it holds a required option: the HGR extra headers on BTR/DT, or the motor adder on CF/FL.
+function hasLockedSecondOption(unit) {
+    return ((unit.productLine === "BTR" || isDtUnit(unit)) && unit.reheatCoil === "HGR") ||
+        (isCfFamily(unit) && Boolean(getMotorUpgrade(unit)));
+}
+
 // External static pressure is user-definable for CF and FL; it defaults to the rated ESP of the selected rating.
 function getUserEsp(unit) {
     return Number.isFinite(unit.customEsp) ? unit.customEsp : Number(unit.esp ?? 0);
@@ -1544,7 +1574,12 @@ function createFanPerformanceBlock(unit) {
         "no-fan-data": "No fan performance table is listed for this model."
     };
     const note = result?.status === "ok"
-        ? (result.overMotor ? `Required bhp exceeds the ${result.motorHpTotal.toLocaleString(undefined, { maximumFractionDigits: 2 })} HP of motor(s) provided.`
+        ? (result.overMotor ? (() => {
+            const upgrade = getMotorUpgrade(unit);
+            return upgrade
+                ? `Required bhp exceeds the ${upgrade.ratedHp} HP rated motor; ${upgrade.hp} HP motor adder added to the options.`
+                : "Required bhp exceeds the rated motor and no larger motor adder is listed.";
+        })()
             : result.belowTableMinimum ? 'Total static pressure is below the lowest table value (0.25"); that column is used.' : "")
         : notes[result?.status];
     if (note) {
@@ -1917,6 +1952,15 @@ function getProductPricing(unit) {
                     price: 0,
                     uom: "per Unit"
                 },
+                ...(() => {
+                    const upgrade = getMotorUpgrade(unit);
+                    return upgrade ? [{
+                        id: cfMotorUpsizeOptionId,
+                        label: `Upsize Fan Motor(s) from ${upgrade.ratedHp} HP to ${upgrade.hp} HP`,
+                        price: upgrade.price,
+                        uom: "per Unit"
+                    }] : [];
+                })(),
                 ...definitions.flatMap((definition, index) => {
                     const price = pricing.options?.[index];
                     if (!price) return [];
@@ -2078,6 +2122,25 @@ function getUnitOptions(unit) {
         );
     }
 
+    // CF and FL: the motor adder is a required, locked second line whenever the required bhp exceeds the rated motor.
+    if (isCfFamily(unit)) {
+        const upgrade = getMotorUpgrade(unit);
+        const hasAdder = unit.options.some(option => option.optionId === cfMotorUpsizeOptionId);
+        if (upgrade || hasAdder) {
+            const drainPan = unit.options[0];
+            const selectedOptions = unit.options.slice(1).filter(option => option.optionId && option.optionId !== cfMotorUpsizeOptionId);
+            const length = Math.min(maxOptionLineCount, Math.max(lineCount, selectedOptions.length + (upgrade ? 3 : 2)));
+            const head = upgrade ? [drainPan, { optionId: cfMotorUpsizeOptionId, quantity: 1 }] : [drainPan];
+            unit.options.splice(
+                0,
+                unit.options.length,
+                ...head,
+                ...selectedOptions.slice(0, length - head.length),
+                ...Array.from({ length: Math.max(0, length - head.length - selectedOptions.length) }, () => ({ optionId: "", quantity: 1 }))
+            );
+        }
+    }
+
     return unit.options;
 }
 
@@ -2174,7 +2237,7 @@ function renderOptionRows(options, unit) {
     selectableOptions.forEach((option, rowIndex) => {
         const index = isBtr ? rowIndex + 1 : rowIndex;
         const row = document.createElement("tr");
-        const isRequiredReheatOption = (isBtr || isDtUnit(unit)) && unit.reheatCoil === "HGR" && index === 1;
+        const isRequiredReheatOption = hasLockedSecondOption(unit) && index === 1;
         row.innerHTML = `
             <td><div class="drag-cell"><span class="drag-grip"></span><select data-option-select="${index}" aria-label="Selectable option ${rowIndex + 1}" ${isRequiredReheatOption ? "disabled" : ""}>
                 <option value="">Select an option</option>
@@ -2350,7 +2413,7 @@ function moveOption(fromIndex, toIndex) {
     if (!unit) return;
     const options = getUnitOptions(unit);
     const start = usesEvaporatorOptionLayout(unit) ? 1 : 0;
-    const lockedIndex = (usesEvaporatorOptionLayout(unit)) && unit.reheatCoil === "HGR" ? 1 : -1;
+    const lockedIndex = usesEvaporatorOptionLayout(unit) && hasLockedSecondOption(unit) ? 1 : -1;
     const slice = options.slice(start);
     const result = reorderPacked(
         slice,
@@ -2524,7 +2587,7 @@ function buildEvaporatorSpec(unit) {
     const fanCount = isBtr || isStc ? (fanCountFromText ? Number(fanCountFromText) : NA) : unit.fans;
     const perFanHp = isBtr ? getBtrFanMotorHpValue(unit.fanHp)
         : isStc ? getBtrFanMotorHpValue(fanText.split("x").pop())
-        : Number(unit.fanHp);
+        : isCfFamily(unit) ? Number(getEffectiveFanHp(unit)) : Number(unit.fanHp);
 
     const dimensions = isBtr ? (physical?.dimensionsIn
             ? [physical.dimensionsIn.length, physical.dimensionsIn.width, physical.dimensionsIn.height] : null)
@@ -3319,8 +3382,7 @@ optionsPanel.addEventListener("input", event => {
 
     const quantity = Number(quantityInput.value);
     const index = Number(quantityInput.dataset.optionQuantity);
-    if ((quotedUnits[activeUnitNumber].productLine === "BTR" || isDtUnit(quotedUnits[activeUnitNumber])) &&
-        quotedUnits[activeUnitNumber].reheatCoil === "HGR" && index === 1) return;
+    if (hasLockedSecondOption(quotedUnits[activeUnitNumber]) && index === 1) return;
     const isValid = Number.isInteger(quantity) && quantity >= 1;
     quantityInput.setCustomValidity(isValid ? "" : "Enter a quantity of at least 1.");
     if (!isValid) return;
@@ -3341,7 +3403,7 @@ optionsPanel.addEventListener("change", event => {
     if (select && Number.isInteger(activeUnitNumber) && quotedUnits[activeUnitNumber]) {
         const index = Number(select.dataset.optionSelect);
         const activeUnit = quotedUnits[activeUnitNumber];
-        if ((activeUnit.productLine === "BTR" || isDtUnit(activeUnit)) && activeUnit.reheatCoil === "HGR" && index === 1) return;
+        if (hasLockedSecondOption(activeUnit) && index === 1) return;
         const options = getUnitOptions(activeUnit);
         if (select.value === deselectOptionValue) {
             if (usesEvaporatorOptionLayout(activeUnit)) {
