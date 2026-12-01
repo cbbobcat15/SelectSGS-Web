@@ -1295,7 +1295,6 @@ function renderUnitDetails(unitNumber) {
     const dimensions = physicalSpecs?.dimensionsIn;
     const fanSpecifications = isBtr ? getBtrFanSpecifications(unit) : null;
     const evaporatorCount = Number(unit.numberOfEvaporators);
-    const tonsPerEvaporator = Number(unit.roomLoad) / evaporatorCount;
     const coolingRows = Number(unit.model?.slice(-1));
     const formatDimension = value => `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} in`;
     const fanMotorHpValue = getBtrFanMotorHpValue(unit.fanHp);
@@ -1314,10 +1313,14 @@ function renderUnitDetails(unitNumber) {
     const cfCoilWeight = isCf
         ? unit.coilMaterial === "HDG" ? unit.steelWeightLb : unit.aluminumWeightLb
         : undefined;
+    // Actual capacity shown as the unit's real tons of refrigeration (rated BTUH/TD x target TD / 12,000).
+    const actualTrValue = Number(unit.coilCapacity) * Number(unit.targetTd) / 12000;
+    const actualTr = Number.isFinite(actualTrValue) && unit.coilCapacity != null
+        ? `${actualTrValue.toLocaleString(undefined, { maximumFractionDigits: 2 })} TR`
+        : undefined;
     const primaryFields = isBtr ? [
         ["Number of AHU", unit.numberOfEvaporators],
-        ["Actual capacity", unit.coilCapacity == null ? undefined : `${unit.coilCapacity.toLocaleString()} BTUH/TD`],
-        ["Req. tons per unit", Number.isFinite(tonsPerEvaporator) ? `${tonsPerEvaporator.toLocaleString()} TR` : undefined],
+        ["Actual capacity", actualTr],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
@@ -1326,8 +1329,7 @@ function renderUnitDetails(unitNumber) {
         ["Coil tube diameter", `3/4"`]
     ] : isDt ? [
         ["Number of AHU", unit.numberOfEvaporators],
-        ["Actual capacity", unit.coilCapacity == null ? undefined : `${unit.coilCapacity.toLocaleString(undefined, { maximumFractionDigits: 0 })} BTUH/TD`],
-        ["Req. tons per unit", Number.isFinite(tonsPerEvaporator) ? `${tonsPerEvaporator.toLocaleString()} TR` : undefined],
+        ["Actual capacity", actualTr],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
@@ -1336,8 +1338,7 @@ function renderUnitDetails(unitNumber) {
         ["Coil tube diameter", unit.tube === "C" ? `5/8"` : `3/4"`]
     ] : isCf ? [
         ["Number of AHU", unit.numberOfEvaporators],
-        ["Actual capacity", unit.coilCapacity == null ? undefined : `${unit.coilCapacity.toLocaleString(undefined, { maximumFractionDigits: 0 })} BTUH/TD`],
-        ["Req. tons per unit", Number.isFinite(tonsPerEvaporator) ? `${tonsPerEvaporator.toLocaleString()} TR` : undefined],
+        ["Actual capacity", actualTr],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", unit.esp == null ? undefined : `${unit.esp}"`],
@@ -1346,8 +1347,7 @@ function renderUnitDetails(unitNumber) {
         ["Coil tube diameter", unit.tube === "E" ? `1"` : `3/4"`]
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
-        ["Actual capacity", unit.coilCapacity == null ? undefined : `${unit.coilCapacity.toLocaleString(undefined, { maximumFractionDigits: 0 })} BTUH/TD`],
-        ["Req. tons per unit", Number.isFinite(tonsPerEvaporator) ? `${tonsPerEvaporator.toLocaleString()} TR` : undefined],
+        ["Actual capacity", actualTr],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
