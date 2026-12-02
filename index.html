@@ -466,6 +466,42 @@
             text-align: center;
         }
 
+        .fan-performance h3 {
+            margin: 4px 0 6px;
+            font-size: .9rem;
+            color: #004f9f;
+        }
+
+        .fan-performance-note {
+            margin: 6px 0 0;
+            font-size: .75rem;
+            color: #8a4b00;
+        }
+
+        .fan-esp-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        .unit-details .fan-esp-input {
+            flex: 1 1 0;
+            width: 0;
+            min-width: 3.4em;
+            max-width: 4.2em;
+            height: auto;
+            min-height: 0;
+            margin: 0;
+            padding: 0 3px;
+            line-height: 1.3;
+            text-align: right;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
         .unit-specifications {
             display: grid;
             gap: 8px;
@@ -1521,32 +1557,37 @@ function getFanPerformance(unit) {
 function createFanPerformanceBlock(unit) {
     const container = document.createElement("div");
     container.className = "fan-performance";
-    container.style.cssText = "margin-top:14px;border-top:1px solid #d9d9d9;padding-top:10px";
-    const title = document.createElement("strong");
+    const title = document.createElement("h3");
     title.textContent = "Fan Performance";
-    title.style.cssText = "display:block;font-size:.85rem;margin-bottom:6px";
-    const list = document.createElement("dl");
-    list.className = "fan-performance-list";
+    const columns = document.createElement("div");
+    columns.className = "unit-spec-columns";
     const result = getFanPerformance(unit);
     const inches = value => Number.isFinite(value) ? `${value.toFixed(2)}" W.C.` : undefined;
-    const add = (label, value) => {
-        const term = document.createElement("dt");
-        term.textContent = label;
-        const description = document.createElement("dd");
-        if (value instanceof Node) description.append(value); else description.textContent = value ?? "—";
-        list.append(term, description);
+    const group = () => {
+        const list = document.createElement("dl");
+        columns.append(list);
+        return (label, value) => {
+            const term = document.createElement("dt");
+            term.textContent = label;
+            const description = document.createElement("dd");
+            if (value instanceof Node) description.append(value); else description.textContent = value ?? "—";
+            list.append(term, description);
+        };
     };
+    const left = group();
+    const right = group();
+
     const espInput = document.createElement("input");
     espInput.type = "number";
     espInput.min = "0";
     espInput.step = "0.05";
     espInput.value = String(getUserEsp(unit));
     espInput.setAttribute("aria-label", "External static pressure, inches W.C.");
-    espInput.style.cssText = "width:70px;margin:0;padding:1px 4px;height:auto;min-height:0;text-align:right;font-size:.8rem;box-sizing:border-box";
+    espInput.className = "fan-esp-input";
     const espUnit = document.createElement("span");
-    espUnit.textContent = ' " W.C.';
-    espUnit.style.fontSize = ".8rem";
+    espUnit.textContent = '"';
     const espBox = document.createElement("span");
+    espBox.className = "fan-esp-box";
     espBox.append(espInput, espUnit);
     espInput.addEventListener("change", () => {
         const value = Number(espInput.value);
@@ -1554,19 +1595,16 @@ function createFanPerformanceBlock(unit) {
         if (!saveQuotedUnits()) return;
         renderUnitDetails(activeUnitNumber);
     });
-    add("External static pressure", espBox);
-    add("Internal pressure drop", inches(result?.internalDrop));
-    add("Total static pressure", inches(result?.tsp));
-    if (result?.status === "ok") {
-        add("Fan speed", `${Math.round(result.rpm).toLocaleString()} RPM`);
-        add("Brake horsepower", unit.fans > 1
-            ? `${result.bhpPerFan.toFixed(2)} bhp per fan (${result.bhpTotal.toFixed(2)} total)`
-            : `${result.bhpTotal.toFixed(2)} bhp`);
-    } else {
-        add("Fan speed", "—");
-        add("Brake horsepower", "—");
-    }
-    container.append(title, list);
+
+    // Left: the pressure build-up (internal + external = total). Right: what the fan needs to deliver it.
+    left("External static pressure", espBox);
+    left("Internal pressure drop", inches(result?.internalDrop));
+    left("Total static pressure", inches(result?.tsp));
+    const ok = result?.status === "ok";
+    right("Fan speed", ok ? `${Math.round(result.rpm).toLocaleString()} RPM` : undefined);
+    right(unit.fans > 1 ? "Brake hp per fan" : "Brake horsepower", ok ? `${result.bhpPerFan.toFixed(2)} bhp` : undefined);
+    if (unit.fans > 1) right("Brake hp total", ok ? `${result.bhpTotal.toFixed(2)} bhp` : undefined);
+    container.append(title, columns);
     const notes = {
         "pressure-out-of-range": "Total static pressure is above the fan table at this airflow.",
         "airflow-out-of-range": "This airflow and pressure are outside the fan performance table.",
@@ -1585,7 +1623,7 @@ function createFanPerformanceBlock(unit) {
     if (note) {
         const message = document.createElement("p");
         message.textContent = note;
-        message.style.cssText = "margin:6px 0 0;font-size:.75rem;color:#8a4b00";
+        message.className = "fan-performance-note";
         container.append(message);
     }
     return container;
