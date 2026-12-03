@@ -8,23 +8,37 @@
     };
     const refrigerantCodes = { R717: "A", R404A: "S", R22: "V", R507: "P" };
     const materialCodes = { AL: "A", SS: "B", CU: "C", HDG: "S" };
-    const materialNames = { A: "ALUMINUM", B: "STAINLESS_ST", C: "COPPER", S: "STEEL" };
     const feedTypes = { RB: "REC", RT: "REC", FL: "REC", DX: "DX" };
     const tubeLabels = { C: "5/8\"", D: "3/4\"", E: "1\"" };
 
     // Capacity factor (table A) for the suction temperature band that contains the coil temperature, the coil material,
     // refrigerant type (R717 or the halocarbons), feed type (recirculated/flooded or DX) and cooling rows deep.
     // Bands are [minimum, maximum): a coil temperature on a boundary uses the warmer band, and the top band includes its maximum.
+    // Capacity correction factors (section 1.6 of the catalog). The published base is recirculated frosted ammonia on an aluminum
+    // finned coil at a suction temperature from -20°F to below 25°F; every adjustment below multiplies that base:
+    //   DX feed, steel finned coil and halocarbon refrigerant, each by rows deep;
+    //   a wet coil (suction temperature of 25°F or above), by rows deep;
+    //   DX-fed frosted coils below -20°F, by linear interpolation between -20°F (1.00), -30°F (0.90), -40°F (0.80) and -50°F (0.70).
+    // The ratings are already specific to each coil's fin spacing, so no fin spacing factor applies here.
     function getCapacityFactor(factors, { material, refrigerant, refrigerantFeed, rowsDeep, coilTemperature }) {
-        const refrigerantType = refrigerant === "R717" ? "R717" : "FREONS";
-        const bands = factors?.bands?.[`${materialNames[material]}|${refrigerantType}|${feedTypes[refrigerantFeed]}`];
         const column = factors?.rowDepths?.indexOf(rowsDeep);
-        if (!bands || column === undefined || column < 0 || !Number.isFinite(coilTemperature)) return undefined;
-        const top = bands[bands.length - 1];
-        const band = bands.find(([minimum, maximum]) => coilTemperature >= minimum && coilTemperature < maximum) ??
-            (coilTemperature === top[1] ? top : undefined);
-        const factor = band?.[2 + column];
-        return Number.isFinite(factor) ? factor : undefined;
+        if (column === undefined || column < 0 || !Number.isFinite(coilTemperature)) return undefined;
+        const lowest = factors.dxLowSuction[factors.dxLowSuction.length - 1][0];
+        if (coilTemperature < lowest || coilTemperature > 60 || !(refrigerantFeed in feedTypes)) return undefined;
+        let factor = 1;
+        if (refrigerantFeed === "DX") factor *= factors.dxFeed[column];
+        if (material === "S") factor *= factors.steelCoil[column];
+        if (refrigerant !== "R717") factor *= factors.halocarbon[column];
+        if (coilTemperature >= 25) {
+            factor *= factors.wetCoil[column];
+        } else if (refrigerantFeed === "DX" && coilTemperature < factors.dxLowSuction[0][0]) {
+            const points = factors.dxLowSuction;
+            const upper = points.findIndex(([temperature]) => coilTemperature >= temperature);
+            const [t1, f1] = points[upper - 1];
+            const [t2, f2] = points[upper];
+            factor *= f1 + (f2 - f1) * (coilTemperature - t1) / (t2 - t1);
+        }
+        return factor;
     }
 
     // Allowed combinations, indexed once per arrangement: "model|material|refrigerant|rows|reheat|feed|defrost type|minimum room temp".
