@@ -7,14 +7,14 @@ SGSData.dat is a .NET binary-serialized file (decoded by tools/sgsdata/nrbf.py).
 
     tbl_PCD_COIL_PERF_DATA   one row per coil x material x reheat x ESP x fan speed x fan HP (capacity is BTUH per degree F TD)
     tbl_PCD_ALLOW_COMBO      which refrigerant / feed / defrost / reheat / material combinations each coil may be ordered with
-    tbl_COIL_PERF_FACTORS    capacity factors by suction temperature band, material, refrigerant type, feed and rows deep
     tbl_PCD_PRICE_TABLE_base list price per price model and defrost method
     tbl_PCD_PRICE_TABLE      option prices per price model, with the rules that hide an option
 
 Files written next to the pages (one set per arrangement, so a page only loads the one it needs):
     pcd-ratings-pc.js  pcd-ratings-pf.js  pcd-ratings-ph.js
     pcd-pricing-pc.js  pcd-pricing-pf.js  pcd-pricing-ph.js
-    pcd-capacity-factors.js
+
+pcd-capacity-factors.js is written by hand from the catalog table (section 1.6), not generated here.
 """
 import collections
 import json
@@ -134,26 +134,6 @@ def build_pricing(tables, combo):
     return {"optionDefinitions": definitions, "models": models}
 
 
-def build_factors(tables):
-    groups = collections.defaultdict(list)
-    for row in rows_of(tables["tbl_COIL_PERF_FACTORS"]):
-        if row["strMODEL_COMBO"] not in ARRANGEMENTS or row["strTABLE"] != "A":
-            continue
-        key = (row["strCOIL_MATL"], row["strREFG_TYPE"], row["strREFG_FEED_TYPE"])
-        groups[(row["strMODEL_COMBO"], *key)].append(
-            [int(row["intMIN_SST"]), int(row["intMAX_SST"]), *[number(row[column]) for column in RD_COLUMNS]])
-    # The three arrangements share one factor table; keep one copy and say so if they ever differ.
-    combined = {}
-    for combo in ARRANGEMENTS:
-        mine = {key[1:]: sorted(value) for key, value in groups.items() if key[0] == combo}
-        if combo == "PCD":
-            combined = mine
-        elif mine != combined:
-            raise SystemExit(f"{combo} capacity factors differ from PCD; the build needs one table per arrangement.")
-    return {"rowDepths": [4, 6, 8, 10, 12],
-            "bands": {"|".join(key): value for key, value in sorted(combined.items())}}
-
-
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -175,7 +155,6 @@ def main():
              pricing)
         print(f"  {arrangement}: {len(ratings['coils'])} coils, {len(ratings['units'])} rated units, "
               f"{len(pricing['models'])} price models, {len(pricing['optionDefinitions'])} option definitions")
-    dump("pcd-capacity-factors.js", "window.selectSgsPcdCapacityFactors = ", build_factors(tables))
 
 
 if __name__ == "__main__":

@@ -227,7 +227,7 @@
                 capacityCorrectionFactor: factor,
                 appliedCapacityCorrections: [{ label: "Suction temperature, material, refrigerant, feed and rows deep", factor }],
                 capacityDifference,
-                coilRatingCondition: "Frosted",
+                coilRatingCondition: coilTemperature >= 25 ? "WET" : "Frosted",
                 surfaceAreaSqFt: coil.surfaceAreaSqFt,
                 coilVolumeFt3: coil.coilVolumeFt3,
                 coilWeightLb: coil.coilWeightLb,
@@ -240,7 +240,6 @@
         table.units = results;
         table.render();
         const notes = [
-            coilTemperature > 30 ? "The source data has frosted-coil ratings only, so a wet coil uses the frosted rating." : "",
             excluded.roomTemperature
                 ? `${excluded.roomTemperature.toLocaleString()} coils were left out because this defrost type needs a higher room temperature (air defrost 36°F, hot gas coil only 33°F).` : "",
             excluded.faceVelocity ? `${excluded.faceVelocity.toLocaleString()} units were left out for a face velocity above ${maximumFaceVelocity} FPM.` : ""

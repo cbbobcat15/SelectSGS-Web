@@ -30,14 +30,27 @@ test("rated units reference existing coils", () => {
     }
 });
 
-test("capacity factors are looked up by SST band and row depth", () => {
+test("capacity factors follow the catalog correction table", () => {
     const w = load();
-    const base = { material: "A", refrigerant: "R717", refrigerantFeed: "RB", rowsDeep: 6 };
-    const low = w.selectSgsPcd.getCapacityFactor(w.selectSgsPcdCapacityFactors, { ...base, coilTemperature: -20 });
-    const high = w.selectSgsPcd.getCapacityFactor(w.selectSgsPcdCapacityFactors, { ...base, coilTemperature: 25 });
-    assert.ok(Number.isFinite(low) && low > 0);
-    assert.ok(Number.isFinite(high) && high > 0);
-    assert.notEqual(low, high);
+    const factors = w.selectSgsPcdCapacityFactors;
+    const f = (overrides, rowsDeep = 6) => w.selectSgsPcd.getCapacityFactor(factors, {
+        material: "A", refrigerant: "R717", refrigerantFeed: "RB", rowsDeep, coilTemperature: 10, ...overrides
+    });
+    const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
+    near(f({}), 1);                                                  // published base
+    near(f({ refrigerantFeed: "DX" }), 0.83);
+    near(f({ material: "S" }), 0.885);
+    near(f({ refrigerant: "R22" }, 8), 0.901);
+    near(f({ refrigerantFeed: "DX", material: "S", refrigerant: "R404A" }, 12), 0.86 * 0.926 * 0.926);
+    near(f({ coilTemperature: 25 }, 4), 1.13);                       // wet coil
+    near(f({ coilTemperature: 25, refrigerantFeed: "DX" }, 10), 0.85 * 1.08);
+    near(f({ refrigerantFeed: "DX", coilTemperature: -30 }), 0.83 * 0.9);
+    near(f({ refrigerantFeed: "DX", coilTemperature: -35 }), 0.83 * 0.85);   // linear interpolation, as in the catalog example
+    near(f({ refrigerantFeed: "DX", coilTemperature: -50 }), 0.83 * 0.7);
+    near(f({ refrigerantFeed: "RB", coilTemperature: -40 }), 1);     // the low suction adjustment is for DX only
+    assert.equal(f({ coilTemperature: -51 }), undefined);
+    assert.equal(f({ coilTemperature: 61 }), undefined);
+    assert.equal(f({}, 5), undefined);
 });
 
 test("allowed combinations use the old program's index format", () => {
