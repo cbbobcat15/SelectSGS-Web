@@ -341,6 +341,9 @@ const dtDefrostTypeSelect = document.getElementById("dt-defrost-type");
 const dtRefrigerantFeedSelect = document.getElementById("dt-refrigerant-feed");
 const dtReheatCoilSelect = document.getElementById("dt-reheat-coil");
 const dtResultsPanel = document.getElementById("dt-results-panel");
+const pcdSelectionFields = document.getElementById("pcd-selection-fields");
+const pcdResultsPanel = document.getElementById("pcd-results-panel");
+const pcdResultsStatus = document.getElementById("pcd-results-status");
 const dtResultsRows = document.getElementById("dt-results-rows");
 const dtResultsStatus = document.getElementById("dt-results-status");
 const dtCapacityUnderInput = document.getElementById("dt-capacity-under");
@@ -411,12 +414,13 @@ function areBtrDesignInputsPopulated() {
 
 function updateBtrSelectionVisibility() {
     const designInputsPopulated = areBtrDesignInputsPopulated();
-    const showAdditionalFields = ["BTR", "STC", "CF", "FL", "DT"].includes(activeProductLine) && designInputsPopulated;
+    const showAdditionalFields = ["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(activeProductLine) && designInputsPopulated;
     btrSelectionFields.hidden = activeProductLine !== "BTR" || !showAdditionalFields;
     stcSelectionFields.hidden = activeProductLine !== "STC" || !showAdditionalFields;
     cfSelectionFields.hidden = activeProductLine !== "CF" || !showAdditionalFields;
     flSelectionFields.hidden = activeProductLine !== "FL" || !showAdditionalFields;
     dtSelectionFields.hidden = activeProductLine !== "DT" || !showAdditionalFields;
+    pcdSelectionFields.hidden = activeProductLine !== "PCD" || !showAdditionalFields;
     btrDerivedValues.hidden = !showAdditionalFields;
     const selectionsComplete = activeProductLine !== "BTR" ||
         [...btrSelectionFields.querySelectorAll("select")].every(input => input.checkValidity());
@@ -436,6 +440,8 @@ function updateBtrSelectionVisibility() {
     flResultsPanel.hidden = activeProductLine !== "FL" || !showAdditionalFields || !flSelectionsComplete;
     const dtSelectionsComplete = [...dtSelectionFields.querySelectorAll("select")].every(input => input.checkValidity());
     dtResultsPanel.hidden = activeProductLine !== "DT" || !showAdditionalFields || !dtSelectionsComplete;
+    const pcdSelectionsComplete = [...pcdSelectionFields.querySelectorAll("select")].every(input => input.checkValidity());
+    pcdResultsPanel.hidden = activeProductLine !== "PCD" || !showAdditionalFields || !pcdSelectionsComplete;
     if (!showAdditionalFields) return;
 
     const roomTemperature = Number(roomTemperatureInput.value);
@@ -528,7 +534,20 @@ const resultsTables = {
         formatCount(unit.airFlowCfm),
         unit.fanHpLabel,
         formatListPrice(unit.listPrice)
-    ], (unit, key) => key === "model" ? unit.displayModel : window.selectSgsResultsTable.defaultSortValue(unit, key))
+    ], (unit, key) => key === "model" ? unit.displayModel : window.selectSgsResultsTable.defaultSortValue(unit, key)),
+    pcd: createResultsTable("pcd", pcdResultsStatus, "key", unit => [
+        unit.model,
+        unit.reheatCoil === "HGR" || unit.reheatCoil === "HBR" ? `${unit.rowsDeep}+2` : unit.rowsDeep,
+        unit.finsPerInch,
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatCount(unit.airFlowCfm),
+        unit.fanHpLabel,
+        unit.fanRpm,
+        formatListPrice(unit.listPrice)
+    ])
 };
 
 function clearBtrResults() {
@@ -551,15 +570,20 @@ function clearDtResults() {
     addToQuoteButton.disabled = true;
 }
 
+function clearPcdResults() {
+    resultsTables.pcd.clear("Click Find Units to refresh the results.");
+    addToQuoteButton.disabled = true;
+}
+
 function clearStcResults() {
     resultsTables.stc.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
 function setProductLine(productLine) {
-    activeProductLine = ["IEC", "DTC", "BTR", "STC", "CF", "FL", "DT"].includes(productLine) ? productLine : "IEC";
+    activeProductLine = ["IEC", "DTC", "BTR", "STC", "CF", "FL", "DT", "PCD"].includes(productLine) ? productLine : "IEC";
     productLineSelect.value = activeProductLine;
-    const isEvaporator = ["BTR", "STC", "CF", "FL", "DT"].includes(activeProductLine);
+    const isEvaporator = ["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(activeProductLine);
     condenserInputs.hidden = isEvaporator;
     btrInputs.hidden = !isEvaporator;
     btrResultsPanel.hidden = true;
@@ -567,6 +591,7 @@ function setProductLine(productLine) {
     cfResultsPanel.hidden = true;
     flResultsPanel.hidden = true;
     dtResultsPanel.hidden = true;
+    pcdResultsPanel.hidden = true;
     unitSelectionActions.hidden = false;
     findUnitButton.hidden = isEvaporator;
     handInputs.style.display = ["CF", "FL", "DT"].includes(activeProductLine) ? "contents" : "none";
@@ -1379,10 +1404,12 @@ productLineSelect.addEventListener("change", () => {
             ? "Enter the FL design conditions and click Find Units."
             : activeProductLine === "DT"
             ? "Enter the DT/DTX design conditions and click Find Units."
+            : activeProductLine === "PCD"
+            ? "Enter the PC/PF/PH design conditions and click Find Units."
             : `Enter design conditions and click Find Unit to search ${activeProductLine} models.`;
 });
 
-for (const input of document.querySelectorAll("#Capacity, #max-cells, #Refrigerant, #Condensing\\ Temperature, #Wet\\ Bulb\\ Temperature, #Motor\\ Voltage, #Upper\\ Tolerance, #Lower\\ Tolerance, #room-load, #number-of-evaporators, #room-temperature, #target-td, #btr-refrigerant, #coil-material, #defrost-type, #refrigerant-feed, #reheat-coil, #btr-capacity-under, #btr-capacity-over, #stc-refrigerant, #stc-coil-material, #stc-defrost-type, #stc-refrigerant-feed, #stc-capacity-under, #stc-capacity-over, #stc-fpi-filter, #cf-refrigerant, #cf-coil-material, #cf-defrost-type, #cf-refrigerant-feed, #cf-esp, #cf-capacity-under, #cf-capacity-over, #cf-fpi-filter, #cf-tube-filter, #fl-refrigerant, #fl-coil-material, #fl-defrost-type, #fl-refrigerant-feed, #fl-esp, #fl-capacity-under, #fl-capacity-over, #fl-fpi-filter, #fl-tube-filter, #dt-refrigerant, #dt-coil-material, #dt-defrost-type, #dt-refrigerant-feed, #dt-reheat-coil, #dt-capacity-under, #dt-capacity-over, #dt-fpi-filter, #dt-rows-filter, #dt-series-filter, #dt-tube-filter")) {
+for (const input of document.querySelectorAll("#Capacity, #max-cells, #Refrigerant, #Condensing\\ Temperature, #Wet\\ Bulb\\ Temperature, #Motor\\ Voltage, #Upper\\ Tolerance, #Lower\\ Tolerance, #room-load, #number-of-evaporators, #room-temperature, #target-td, #btr-refrigerant, #coil-material, #defrost-type, #refrigerant-feed, #reheat-coil, #btr-capacity-under, #btr-capacity-over, #stc-refrigerant, #stc-coil-material, #stc-defrost-type, #stc-refrigerant-feed, #stc-capacity-under, #stc-capacity-over, #stc-fpi-filter, #cf-refrigerant, #cf-coil-material, #cf-defrost-type, #cf-refrigerant-feed, #cf-esp, #cf-capacity-under, #cf-capacity-over, #cf-fpi-filter, #cf-tube-filter, #fl-refrigerant, #fl-coil-material, #fl-defrost-type, #fl-refrigerant-feed, #fl-esp, #fl-capacity-under, #fl-capacity-over, #fl-fpi-filter, #fl-tube-filter, #dt-refrigerant, #dt-coil-material, #dt-defrost-type, #dt-refrigerant-feed, #dt-reheat-coil, #dt-capacity-under, #dt-capacity-over, #dt-fpi-filter, #dt-rows-filter, #dt-series-filter, #dt-tube-filter, #pcd-arrangement, #pcd-refrigerant, #pcd-coil-material, #pcd-defrost-type, #pcd-refrigerant-feed, #pcd-reheat-coil, #pcd-esp, #pcd-capacity-under, #pcd-capacity-over, #pcd-fpi-filter, #pcd-rows-filter, #pcd-tube-filter, #pcd-rpm-filter")) {
     for (const eventName of ["input", "change"]) {
         input.addEventListener(eventName, () => {
             if (input.matches("[data-btr-design-input]")) {
@@ -1396,6 +1423,7 @@ for (const input of document.querySelectorAll("#Capacity, #max-cells, #Refrigera
                 clearCfResults();
                 clearFlResults();
                 clearDtResults();
+                clearPcdResults();
             } else if (input.matches("#btr-refrigerant, #coil-material, #defrost-type, #refrigerant-feed, #reheat-coil")) {
                 updateBtrSelectionVisibility();
                 clearBtrResults();
@@ -1422,6 +1450,12 @@ for (const input of document.querySelectorAll("#Capacity, #max-cells, #Refrigera
                 clearDtResults();
             } else if (input.matches("#dt-capacity-under, #dt-capacity-over, #dt-fpi-filter, #dt-rows-filter, #dt-series-filter, #dt-tube-filter")) {
                 clearDtResults();
+            } else if (input.matches("#pcd-arrangement, #pcd-refrigerant, #pcd-coil-material, #pcd-defrost-type, #pcd-refrigerant-feed, #pcd-reheat-coil, #pcd-esp")) {
+                window.selectSgsPcdSearch.syncOptions();
+                updateBtrSelectionVisibility();
+                clearPcdResults();
+            } else if (input.matches("#pcd-capacity-under, #pcd-capacity-over, #pcd-fpi-filter, #pcd-rows-filter, #pcd-tube-filter, #pcd-rpm-filter")) {
+                clearPcdResults();
             }
             if (!selectedUnitModel) return;
             selectedUnitModel = null;
@@ -1436,6 +1470,7 @@ document.getElementById("stc-find-units").addEventListener("click", findStcUnits
 document.getElementById("cf-find-units").addEventListener("click", findCfUnits);
 document.getElementById("fl-find-units").addEventListener("click", findFlUnits);
 document.getElementById("dt-find-units").addEventListener("click", findDtUnits);
+document.getElementById("pcd-find-units").addEventListener("click", () => window.selectSgsPcdSearch.find());
 
 function selectMatchingUnit(model, cellCount) {
     selectedUnitModel = model;
@@ -1481,6 +1516,44 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
         } catch (error) {
             cfResultsStatus.textContent = "The selected CF unit could not be added to the quote. Check your browser storage settings and try again.";
             console.error("Could not save selected CF unit to quote.", error);
+        }
+        return;
+    }
+
+    if (activeProductLine === "PCD") {
+        const selectedUnit = resultsTables.pcd.units.find(unit => unit.key === resultsTables.pcd.selectedKey);
+        if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
+            return;
+        }
+
+        try {
+            const savedUnits = JSON.parse(sessionStorage.getItem("selectsgs-quoted-units") || "{}");
+            const unitRows = JSON.parse(sessionStorage.getItem("selectsgs-unit-rows") || "[]");
+            const unitRow = unitRows[quoteUnitNumber - 1] || {};
+            const roomTemperature = Number(roomTemperatureInput.value);
+            const targetTd = Number(targetTdInput.value);
+            savedUnits[quoteUnitNumber] = {
+                ...selectedUnit,
+                productLine: "PCD",
+                price: selectedUnit.listPrice,
+                cellCount: 1,
+                roomLoad: Number(roomLoadInput.value),
+                numberOfEvaporators: Number(numberOfEvaporatorsInput.value),
+                rhCount: Number(rhCountInput.value),
+                lhCount: Number(lhCountInput.value),
+                roomTemperature,
+                targetTd,
+                targetCapacity: Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value),
+                targetCoilTemperature: roomTemperature - targetTd,
+                ...window.selectSgsPcdSearch.getFormState(),
+                location: unitRow.location || "",
+                tag: unitRow.tag || ""
+            };
+            sessionStorage.setItem("selectsgs-quoted-units", JSON.stringify(savedUnits));
+            window.location.href = `index.html?unit=${quoteUnitNumber}&added=1`;
+        } catch (error) {
+            pcdResultsStatus.textContent = "The selected PC/PF/PH unit could not be added to the quote. Check your browser storage settings and try again.";
+            console.error("Could not save selected PC/PF/PH unit to quote.", error);
         }
         return;
     }
@@ -1796,7 +1869,7 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
         const savedUnit = savedUnits[quoteUnitNumber];
         if (savedUnit) {
             setProductLine(savedUnit.productLine);
-            if (["BTR", "STC", "CF", "FL", "DT"].includes(savedUnit.productLine)) {
+            if (["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(savedUnit.productLine)) {
                 roomLoadInput.value = String(savedUnit.roomLoad ?? "");
                 numberOfEvaporatorsInput.value = String(savedUnit.numberOfEvaporators ?? 1);
                 lhCountInput.value = String(savedUnit.lhCount ?? 0);
@@ -1858,6 +1931,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     if (resultsTables.dt.units.some(unit => unit.key === savedUnit.key)) {
                         resultsTables.dt.select(savedUnit.key);
                     }
+                } else if (savedUnit.productLine === "PCD") {
+                    window.selectSgsPcdSearch.restore(savedUnit);
                 } else if (savedUnit.productLine === "FL") {
                     flCoilMaterialSelect.value = savedUnit.coilMaterial ?? "SS";
                     flDefrostTypeSelect.value = savedUnit.defrostType ?? "A";

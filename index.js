@@ -33,6 +33,7 @@ const optionLineCount = 10;
 const btrSelectableOptionLineCount = 10;
 const cfSelectableOptionLineCount = 10;
 const dtSelectableOptionLineCount = 10;
+const pcdSelectableOptionLineCount = 10;
 const writeInOptionCount = 3;
 const btrNoCoverOptionId = "btr-drain-pan-no-cover";
 const btrInsulatedCoverOptionId = "btr-drain-pan-ss-cover";
@@ -210,8 +211,26 @@ function getDtModelNumber(unit) {
     return getHandModelNumberText(unit, getDtBaseModelNumber(unit));
 }
 
+// PC/PF/PH evaporators (product cooler, down blast, penthouse): ratings, prices and rules come from pcd-logic.js and the
+// pcd-pricing-*.js files, which are loaded on demand for the arrangements on the quote (see loadPcdPricingForQuote).
+function isPcdUnit(unit) {
+    return unit?.productLine === "PCD";
+}
+
+// Code of the drain pan chosen on the quote (the first option line), e.g. "FCPan_SS_IA_IHGC_IED"; options depend on it.
+function getPcdPanCode(unit) {
+    const optionId = unit.options?.[0]?.optionId;
+    return optionId && window.selectSgsPcd?.isPanOptionId(optionId) ? String(optionId).split(":")[1] : undefined;
+}
+
+function getPcdBaseModelNumber(unit) {
+    return window.selectSgsPcd?.getModelNumber(unit, getPcdPanCode(unit)) ?? "Unavailable";
+}
+
 function getEvaporatorModelNumber(unit) {
-    return isDtUnit(unit)
+    return isPcdUnit(unit)
+        ? getPcdBaseModelNumber(unit)
+        : isDtUnit(unit)
         ? getDtModelNumber(unit)
         : isCfFamily(unit)
         ? getCfModelNumber(unit)
@@ -256,7 +275,8 @@ function renderUnitDetails(unitNumber) {
     const isStc = unit.productLine === "STC";
     const isCf = isCfFamily(unit);
     const isDt = isDtUnit(unit);
-    details.classList.toggle("unit-specifications--btr", isBtr || isStc || isCf || isDt);
+    const isPcd = isPcdUnit(unit);
+    details.classList.toggle("unit-specifications--btr", isBtr || isStc || isCf || isDt || isPcd);
     const options = getUnitOptions(unit);
     renderOptionRows(options, unit);
     optionsPanel.hidden = false;
@@ -321,6 +341,16 @@ function renderUnitDetails(unitNumber) {
         ["Fan quantity", unit.fans],
         ["Fan motor(s)", unit.fanHp == null ? undefined : `${getEffectiveFanHp(unit).toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
         ["Coil tube diameter", unit.tube === "E" ? `1"` : `3/4"`]
+    ] : isPcd ? [
+        ["Number of AHU", unit.numberOfEvaporators],
+        ["Actual capacity", actualTr],
+        ["Moisture removal", createMoistureRemovalValue(unit)],
+        ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
+        ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
+        ["Rated ESP", unit.esp == null ? undefined : `${unit.esp}"`],
+        ["Fan quantity", unit.fans],
+        ["Fan motor(s)", unit.fanHp == null ? undefined : `${unit.fanHp.toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
+        ["Coil tube diameter", window.selectSgsPcd?.tubeLabels[unit.tube]]
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
         ["Actual capacity", actualTr],
@@ -380,6 +410,18 @@ function renderUnitDetails(unitNumber) {
         ["Length", cfDimensions ? formatDimension(cfDimensions[0]) : undefined],
         ["Width", cfDimensions ? formatDimension(cfDimensions[1]) : undefined],
         ["Height", cfDimensions ? formatDimension(cfDimensions[2]) : undefined]
+    ] : isPcd ? [
+        ["Fan size", unit.fanDiameterIn == null ? undefined : `${unit.fanDiameterIn}"`],
+        ["Motor speed", unit.fanRpm == null ? undefined : `${unit.fanRpm} RPM`],
+        ["Face velocity", unit.faceVelocityFpm == null ? undefined : `${unit.faceVelocityFpm.toLocaleString(undefined, { maximumFractionDigits: 0 })} FPM`],
+        ["Cooling rows deep", unit.rowsDeep == null ? undefined : `${unit.rowsDeep} RD${unit.reheatCoil === "HGR" || unit.reheatCoil === "HBR" ? " + 2 reheat" : ""}`],
+        ["Fins per inch", unit.finsPerInch == null ? undefined : `${unit.finsPerInch} FPI`],
+        ["Total surface", unit.surfaceAreaSqFt == null ? undefined : `${unit.surfaceAreaSqFt.toLocaleString()} sq. ft.`],
+        ["Coil weight", Number.isFinite(unit.coilWeightLb) ? `${unit.coilWeightLb.toLocaleString()} lb` : undefined],
+        ["Air flow rate", unit.airFlowCfm == null ? undefined : `${unit.airFlowCfm.toLocaleString()} CFM`],
+        ["Length", unit.dimensionsIn ? formatDimension(unit.dimensionsIn[0]) : undefined],
+        ["Width", unit.dimensionsIn ? formatDimension(unit.dimensionsIn[1]) : undefined],
+        ["Height", unit.dimensionsIn ? formatDimension(unit.dimensionsIn[2]) : undefined]
     ] : isStc ? [
         ["Motor speed", unit.motorRpm == null ? undefined : `${unit.motorRpm} RPM`],
         ["Face velocity", unit.faceVelocityFpm == null ? undefined : `${unit.faceVelocityFpm.toLocaleString(undefined, { maximumFractionDigits: 0 })} FPM`],
@@ -428,6 +470,10 @@ function renderUnitDetails(unitNumber) {
     if (isBtr) {
         model.querySelector("span").textContent = "Model Number";
         modelValue.textContent = getBtrAirUnitModelNumber(unit);
+        details.append(columns, model);
+    } else if (isPcd) {
+        model.querySelector("span").textContent = "Model Number";
+        modelValue.textContent = getPcdBaseModelNumber(unit);
         details.append(columns, model);
     } else if (isStc || isCf || isDt) {
         model.querySelector("span").textContent = "Model Number";
@@ -783,6 +829,7 @@ function getUnitLinePrice(unit) {
 function getUnitCellCount(unit) {
     const handCounts = getHandCounts(unit);
     if (handCounts) return handCounts.total;
+    if (isPcdUnit(unit)) return Math.max(1, Math.floor(Number(unit.numberOfEvaporators)) || 1);
     return Number.isSafeInteger(Number(unit.cellCount)) && Number(unit.cellCount) >= 1
         ? Number(unit.cellCount)
         : 1;
@@ -815,12 +862,13 @@ function getCondenserModelNumber(unit) {
 }
 
 function getUnitProductFamily(unit) {
+    if (isPcdUnit(unit)) return unit.arrangement ?? "PCD";
     return unit.productLine ?? (typeof unit.model === "string" ? unit.model.match(/^(IEC|DTC)-/)?.[1] : null) ?? "IEC";
 }
 
 function isPricedProductLine(unit) {
     return unit.productLine === "IEC" || unit.productLine === "DTC" ||
-        unit.productLine === "BTR" || unit.productLine === "STC" || isCfFamily(unit) || isDtUnit(unit) ||
+        unit.productLine === "BTR" || unit.productLine === "STC" || isCfFamily(unit) || isDtUnit(unit) || isPcdUnit(unit) ||
         typeof unit.model === "string" && /^(IEC|DTC)-/.test(unit.model);
 }
 
@@ -1007,6 +1055,13 @@ function getProductPricing(unit) {
         };
     }
 
+    if (isPcdUnit(unit)) {
+        const pricingData = window.selectSgsPcdPricing?.[unit.arrangement];
+        const basePrice = pricingData?.models?.[unit.priceModel]?.base?.[unit.defrostType];
+        if (!Number.isFinite(basePrice) || basePrice <= 0) return null;
+        return { basePrice, options: window.selectSgsPcd.getOptions(pricingData, unit, getPcdPanCode(unit)) };
+    }
+
     return productPrices[unit.model] ?? null;
 }
 
@@ -1030,6 +1085,7 @@ const visibleOptionRowCount = 10;
 function getDefaultOptionLineCount(unit) {
     if (isDtUnit(unit)) return dtSelectableOptionLineCount + 1;
     if (isCfFamily(unit)) return cfSelectableOptionLineCount + 1;
+    if (isPcdUnit(unit)) return pcdSelectableOptionLineCount + 1;
     return usesEvaporatorOptionLayout(unit) ? btrSelectableOptionLineCount + 1 : optionLineCount;
 }
 
@@ -1044,6 +1100,12 @@ function getUnitOptionLineCount(unit) {
 }
 
 function getUnitOptions(unit) {
+    // The PC/PF/PH prices load on demand; until they arrive, keep the saved options instead of clearing them as unavailable.
+    if (isPcdUnit(unit) && !window.selectSgsPcdPricing?.[unit.arrangement]) {
+        return Array.isArray(unit.options) && unit.options.length
+            ? unit.options
+            : Array.from({ length: getUnitOptionLineCount(unit) }, () => ({ optionId: "", quantity: 1 }));
+    }
     const availableOptions = getProductOptions(unit);
     const availableOptionIds = new Set(availableOptions.map(option => option.id));
     const lineCount = getUnitOptionLineCount(unit);
@@ -1138,6 +1200,23 @@ function getUnitOptions(unit) {
         if (drainPanIndex === -1) unit.options[0].optionId = isDtUnit(unit) ? dtStandardPanOptionId : cfStandardPanOptionId;
     }
 
+    // PC/PF/PH: one required drain pan line first (the first pan offered for the unit's defrost type by default).
+    if (isPcdUnit(unit)) {
+        let hasDrainPanOption = false;
+        for (const option of unit.options) {
+            if (!window.selectSgsPcd.isPanOptionId(option.optionId)) continue;
+            if (hasDrainPanOption) option.optionId = "";
+            else hasDrainPanOption = true;
+        }
+        const drainPanIndex = unit.options.findIndex(option => window.selectSgsPcd.isPanOptionId(option.optionId));
+        if (drainPanIndex > 0) {
+            [unit.options[0], unit.options[drainPanIndex]] = [unit.options[drainPanIndex], unit.options[0]];
+        }
+        if (drainPanIndex === -1) {
+            unit.options[0].optionId = availableOptions.find(option => option.pan)?.id ?? "";
+        }
+    }
+
     // HGR reheat coil (as on the BTR): the additional set of headers is a required, locked second line.
     if (isDtUnit(unit) && unit.reheatCoil === "HGR" && availableOptionIds.has("DT_Add_Head_HGR")) {
         const drainPan = unit.options[0];
@@ -1179,7 +1258,7 @@ function getUnitOptions(unit) {
 // BTR and STC evaporators share one option layout: a single drain pan selector,
 // six selectable option rows, and three write-in rows.
 function usesEvaporatorOptionLayout(unit) {
-    return unit.productLine === "BTR" || unit.productLine === "STC" || isCfFamily(unit) || isDtUnit(unit);
+    return unit.productLine === "BTR" || unit.productLine === "STC" || isCfFamily(unit) || isDtUnit(unit) || isPcdUnit(unit);
 }
 
 function isCfDrainPanOptionId(optionId) {
@@ -1192,6 +1271,7 @@ function isStcDrainPanOptionId(optionId) {
 }
 
 function isDrainPanOptionId(unit, optionId) {
+    if (isPcdUnit(unit)) return window.selectSgsPcd.isPanOptionId(optionId);
     return isCfFamily(unit) || isDtUnit(unit)
         ? isCfDrainPanOptionId(optionId)
         : unit.productLine === "STC"
@@ -1496,6 +1576,28 @@ function saveQuotedUnits() {
     return saveActiveProjectToTree();
 }
 
+// The PC/PF/PH price files are large, so only the arrangements that are on the quote are loaded, after the page is shown.
+function loadPcdPricingForQuote() {
+    const sources = document.getElementById("pcd-data-sources")?.dataset ?? {};
+    const needed = [...new Set(Object.values(quotedUnits).filter(isPcdUnit).map(unit => unit.arrangement))]
+        .filter(arrangement => sources[`${String(arrangement).toLowerCase()}Pricing`] && !window.selectSgsPcdPricing?.[arrangement]);
+    if (!needed.length) return;
+    Promise.all(needed.map(arrangement => new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = sources[`${arrangement.toLowerCase()}Pricing`];
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Could not load ${arrangement} pricing`));
+        document.head.append(script);
+    }))).then(() => {
+        updateQuotePrices();
+        if (activeUnitNumber && quotedUnits[activeUnitNumber]) renderUnitDetails(activeUnitNumber);
+    }).catch(error => {
+        formError.textContent = "PC/PF/PH pricing could not be loaded. Refresh the page and try again.";
+        formError.hidden = false;
+        console.error("Could not load PC/PF/PH pricing.", error);
+    });
+}
+
 function updateQuotePrices() {
     syncUnitRows();
     let total = 0;
@@ -1729,6 +1831,12 @@ function buildEvaporatorSpec(unit) {
 }
 
 exportQuoteButton.addEventListener("click", async () => {
+    // The Excel quote template has no sheets for PC/PF/PH evaporators yet, so a quote that holds one cannot be exported.
+    if (Object.values(quotedUnits).some(isPcdUnit)) {
+        formError.textContent = "Excel export is not available for PC/PF/PH evaporators yet. Remove the PC/PF/PH lines to export the other units.";
+        formError.hidden = false;
+        return;
+    }
     try {
         const units = unitRows.flatMap(row => {
             const unit = quotedUnits[row.dataset.unitRow];
@@ -2553,6 +2661,7 @@ editLineItemButton.addEventListener("click", editSelectedLineItem);
 deleteLineItemButton.addEventListener("click", deleteSelectedLineItem);
 
 updateQuotePrices();
+loadPcdPricingForQuote();
 
 multiplierInput.addEventListener("input", validateCostMultiplier);
 multiplierInput.addEventListener("change", validateCostMultiplier);
@@ -2658,6 +2767,11 @@ optionsPanel.addEventListener("change", event => {
             }
         } else {
             options[index].optionId = select.value;
+            if (isPcdUnit(activeUnit) && index === 0) {
+                // The PC/PF/PH option list depends on the drain pan, so drop options the new pan no longer allows.
+                renderOptionRows(getUnitOptions(activeUnit), activeUnit);
+                drainPanRows.querySelector('[data-option-select="0"]')?.focus();
+            }
         }
         if (usesEvaporatorOptionLayout(activeUnit) && (index === 0 || isCfFamily(activeUnit) || isDtUnit(activeUnit))) {
             const handModelBoxes = document.querySelectorAll("#unit-details-list .hand-count-editor strong[data-hand]");
