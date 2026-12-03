@@ -350,7 +350,6 @@ function renderUnitDetails(unitNumber) {
         ["Rated ESP", unit.esp == null ? undefined : `${unit.esp}"`],
         ["Fan quantity", unit.fans],
         ["Fan motor(s)", unit.fanHp == null ? undefined : `${unit.fanHp.toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
-        ["Motor voltage", unit.motorVoltage],
         ["Coil tube diameter", window.selectSgsPcd?.tubeLabels[unit.tube]]
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
@@ -437,7 +436,6 @@ function renderUnitDetails(unitNumber) {
     ] : [
         ["Nominal box size", unit.nominalSize],
         ["Rated R717 capacity", `${unit.r717Tons?.toLocaleString(undefined, { maximumFractionDigits: 1 }) ?? "N/A"} Tons`],
-        ["Motor voltage", unit.motorVoltage],
         ["Fan motor", `${unit.fanMotor} HP`],
         ["Air flow", `${unit.airFlowCfm?.toLocaleString() ?? "N/A"} CFM`],
         ["Internal coil volume", `${unit.internalCoilVolume ?? "N/A"} ft³`],
