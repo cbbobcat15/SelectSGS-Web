@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SelectSGS Web | Sign In</title>
@@ -94,40 +96,7 @@
         <button id="login-submit" type="submit">Sign In</button>
     </form>
 </main>
-<script src="auth.js"></script>
-<script>
-    (function () {
-        if (SelectSGSAuth.currentUser()) {
-            window.location.replace(SelectSGSAuth.nextPage());
-            return;
-        }
-        var form = document.getElementById("login-form");
-        var error = document.getElementById("login-error");
-        var submit = document.getElementById("login-submit");
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-            var username = document.getElementById("username").value;
-            var password = document.getElementById("password").value;
-            if (!username.trim() || !password) {
-                error.textContent = "Enter your user name and password.";
-                return;
-            }
-            error.textContent = "";
-            submit.disabled = true;
-            SelectSGSAuth.login(username, password).then(function (result) {
-                if (result.ok) {
-                    window.location.replace(SelectSGSAuth.nextPage());
-                    return;
-                }
-                error.textContent = result.error;
-                document.getElementById("password").value = "";
-                submit.disabled = false;
-            }).catch(function () {
-                error.textContent = "Sign-in failed. Please try again.";
-                submit.disabled = false;
-            });
-        });
-    }());
-</script>
+<script src="auth.js?v=db1b33cafd"></script>
+<script src="login.js?v=49cb5484b7"></script>
 </body>
 </html>
