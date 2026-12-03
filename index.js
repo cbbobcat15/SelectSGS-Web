@@ -350,6 +350,7 @@ function renderUnitDetails(unitNumber) {
         ["Rated ESP", unit.esp == null ? undefined : `${unit.esp}"`],
         ["Fan quantity", unit.fans],
         ["Fan motor(s)", unit.fanHp == null ? undefined : `${unit.fanHp.toLocaleString(undefined, { maximumFractionDigits: 2 })} HP`],
+        ["Motor voltage", unit.motorVoltage],
         ["Coil tube diameter", window.selectSgsPcd?.tubeLabels[unit.tube]]
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
@@ -1813,12 +1814,12 @@ function buildEvaporatorSpec(unit) {
             charge: NA,
             weight: orNA(weight),
             fanDiameter: orNA(fanDiameter),
-            fanType: NA,
+            fanType: isPcd ? orNA(unit.fanType ?? window.selectSgsPcd?.fanType) : NA,
             fans: orNA(fanCount),
             fanHp: round(perFanHp, 3),
             motorHp: round(perFanHp, 3),
             motorRpm: orNA(motorRpm),
-            motorDescription: NA,
+            motorDescription: isPcd ? orNA(unit.motorDescription) : NA,
             width: round(dimensions?.[1], 1),
             length: round(dimensions?.[0], 1),
             height: round(dimensions?.[2], 1)
@@ -1828,7 +1829,12 @@ function buildEvaporatorSpec(unit) {
             feed: evaporatorFeedDescriptions[unit.refrigerantFeed] ?? orNA(unit.refrigerantFeed),
             hand: NA
         },
-        electrical: { voltage: NA, flaPerFan: NA, flaTotal: NA, wiring: NA }
+        electrical: isPcd ? {
+            voltage: orNA(unit.motorVoltage),
+            flaPerFan: orNA(unit.motorFlaPerFan),
+            flaTotal: round(unit.motorFlaPerFan * Number(unit.fans), 1),
+            wiring: orNA(unit.motorWiring)
+        } : { voltage: NA, flaPerFan: NA, flaTotal: NA, wiring: NA }
     };
 }
 

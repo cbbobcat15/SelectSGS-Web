@@ -783,6 +783,15 @@
                         <option value="HBR">HBR-Hot Brine or Water Reheat</option>
                     </select>
 
+                    <label for="pcd-voltage">Motor Voltage</label>
+                    <select id="pcd-voltage" required>
+                        <option value="208/3/60">208/3/60</option>
+                        <option value="230/3/60">230/3/60</option>
+                        <option value="380/3/60">380/3/60</option>
+                        <option value="460/3/60" selected>460/3/60</option>
+                        <option value="575/3/60">575/3/60</option>
+                    </select>
+
                     <label for="pcd-esp">ESP</label>
                     <select id="pcd-esp" required>
                         <option value="0" selected>0"</option>
@@ -1191,9 +1200,10 @@
 <script src="dt-ratings.js?v=6fc8cc2ef7"></script>
 <script src="dt-product-pricing.js?v=c8179417c7"></script>
 <script src="pcd-capacity-factors.js?v=4d312db0ce"></script>
-<script src="pcd-logic.js?v=ec27295e38"></script>
-<script src="pcd-search.js?v=4351514bf0"></script>
-<script src="unit-selection.js?v=78805d8fb7"></script>
+<script src="pcd-motors.js?v=05590121b2"></script>
+<script src="pcd-logic.js?v=df4767ecc9"></script>
+<script src="pcd-search.js?v=8d419923e8"></script>
+<script src="unit-selection.js?v=d14cd05f2c"></script>
 <script src="unit-selection-start.js?v=98709610d6"></script>
 
 </body>

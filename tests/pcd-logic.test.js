@@ -97,3 +97,12 @@ test("model number follows the PC/PF/PH naming format", () => {
     assert.equal(getModelNumber({ ...unit, priceModel: "PCDA4-40104", fanHp: 1.5 }, null), "PCDA4H-4010-4-1.5-RBA-HGS");
     assert.equal(getModelNumber({ ...unit, defrostType: "ED" }, "StdPan_SS_IA_IHGC_IED"), "PCDA4H-406-4-3-RBA-IED");
 });
+
+test("fan motors are found by voltage, HP and speed and carry their type and wiring", () => {
+    const w = loadBrowserScripts("pcd-logic.js", "pcd-motors.js");
+    const motor = w.selectSgsPcd.getMotor("PC", "460/3/60", 3, 1750);
+    assert.equal(motor.amps, 4.2);
+    assert.equal(motor.description, "High Efficiency TEFC Inverter Duty Motors");
+    assert.equal(motor.wiring, "Motor wired to Junction Box");
+    assert.equal(w.selectSgsPcd.getMotor("PC", "380/3/60", 3, 1750), undefined);
+});
