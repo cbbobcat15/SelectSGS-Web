@@ -767,10 +767,12 @@
                 <thead>
                     <tr id="btr-results-header">
                         <th scope="col" data-btr-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="model">Model</button></th>
+                        <th scope="col" data-btr-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="finsPerInch">FPI</button></th>
                         <th scope="col" data-btr-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
                         <th scope="col" data-btr-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
                         <th scope="col" data-btr-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="capacityDifference">Cap % Diff</button></th>
                         <th scope="col" data-btr-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-btr-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="airFlowCfm">CFM</button></th>
                         <th scope="col" data-btr-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-btr-sort-button="listPrice">List Price</button></th>
                         <th scope="col" data-btr-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="fanHp">Fan HP</button></th>
                     </tr>
@@ -1685,6 +1687,7 @@ function findBtrUnits() {
             capacityDifference,
             faceVelocity,
             airFlowCfm: physicalUnit.cfm,
+            finsPerInch: 4,
             listPrice,
             fanHp: getBtrFanMotorHp(unit.fans)
         }];
@@ -1737,10 +1740,12 @@ function renderBtrResultsRows() {
         row.setAttribute("aria-selected", String(unit.model === selectedBtrUnitModel));
         const values = [
             `${unit.model}${unit.reheatCoil === "HGR" ? "/2" : ""}`,
+            String(unit.finsPerInch),
             unit.actualTr.toFixed(2),
             Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
+            formatBtrNumber(unit.airFlowCfm, 0),
             formatCurrency(unit.listPrice),
             `${formatBtrNumber(unit.fanHp)} HP`
         ];
