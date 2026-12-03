@@ -515,12 +515,14 @@
         const run = (value, bold) =>
             `<r><rPr>${bold ? "<b/>" : ""}<sz val="10"/><rFont val="Arial"/></rPr>${text(value)}</r>`;
         // A value with a unit is one cell with a regular value run and a bold unit run, as on the Item EC sheet.
-        const cell = (column, row, value, style, unit) => {
+        const cell = (column, row, value, style, unit, note) => {
             if (value === undefined || value === null || value === "") {
                 return `<c r="${column}${row}" s="${style}"/>`;
             }
             if (unit) {
-                return `<c r="${column}${row}" s="${style}" t="inlineStr"><is>${run(`${value} `, false)}${run(unit, true)}</is></c>`;
+                // An optional italic note follows the unit, e.g. "(75% RH)" next to the moisture removal rate.
+                const noteRun = note ? `<r><rPr><i/><sz val="10"/><rFont val="Arial"/></rPr>${text(` ${note}`)}</r>` : "";
+                return `<c r="${column}${row}" s="${style}" t="inlineStr"><is>${run(`${value} `, false)}${run(unit, true)}${noteRun}</is></c>`;
             }
             if (typeof value === "number" && Number.isFinite(value)) {
                 return `<c r="${column}${row}" s="${style}"><v>${value}</v></c>`;
@@ -552,17 +554,17 @@
             fullRow(row, title, 31, 31, 13.5);
             merges.push(`A${row}:J${row}`);
             row += 2;
-            for (const [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit] of lines) {
+            for (const [leftLabel, leftValue, leftUnit, rightLabel, rightValue, rightUnit, leftNote, rightNote] of lines) {
                 const cells = [];
                 if (leftLabel) {
                     cells.push(cell("A", row, leftLabel, 32), cell("B", row, "", 32),
-                        cell("C", row, leftValue, 41, leftValue === "N/A" ? "" : leftUnit),
+                        cell("C", row, leftValue, 41, leftValue === "N/A" ? "" : leftUnit, leftNote),
                         cell("D", row, "", 41), cell("E", row, "", 41));
                     merges.push(`A${row}:B${row}`, `C${row}:E${row}`);
                 }
                 if (rightLabel) {
                     cells.push(cell("G", row, rightLabel, 32), cell("H", row, "", 32),
-                        cell("I", row, rightValue, 41, rightValue === "N/A" ? "" : rightUnit), cell("J", row, "", 41));
+                        cell("I", row, rightValue, 41, rightValue === "N/A" ? "" : rightUnit, rightNote), cell("J", row, "", 41));
                     merges.push(`G${row}:H${row}`, `I${row}:J${row}`);
                 }
                 addRow(row++, cells);
@@ -585,7 +587,8 @@
             ["Rated Coil Capacity", actual.ratedCapacity, "BTUH/TD", "External Static Pressure", actual.esp, '" W.C.'],
             ["BTUH per Air Unit", actual.btuhPerUnit, "BTUH", "Air Flow Rate", actual.airFlow, "cfm"],
             ["Tons / Air Unit (Traditional)", actual.tonsTraditional, "Tons", "Face Velocity", actual.faceVelocity, "fpm"],
-            ["Tons / Air Unit (DTM)", actual.tonsDtm, "Tons"],
+            ["Tons / Air Unit (DTM)", actual.tonsDtm, "Tons",
+                ...(actual.moistureRemoval === undefined ? [] : ["Moisture Removal", actual.moistureRemoval, "lb/hr", undefined, actual.moistureRemovalHumidity])],
             // CF and FL: fan speed and bhp required at the external static pressure above.
             ...(actual.totalStaticPressure === undefined ? [] : [
                 ["Internal Pressure Drop", actual.internalDrop, '" W.C.', "Total Static Pressure", actual.totalStaticPressure, '" W.C.'],
@@ -964,7 +967,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261201-1200");
+        templateUrl.searchParams.set("v", "20261203-1200");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
