@@ -594,7 +594,7 @@ function setProductLine(productLine) {
     pcdResultsPanel.hidden = true;
     unitSelectionActions.hidden = false;
     findUnitButton.hidden = isEvaporator;
-    handInputs.style.display = ["CF", "FL", "DT"].includes(activeProductLine) ? "contents" : "none";
+    handInputs.style.display = ["CF", "FL", "DT", "PCD"].includes(activeProductLine) ? "contents" : "none";
     document.getElementById("result").hidden = isEvaporator;
     updateBtrSelectionVisibility();
     r22Option.disabled = activeProductLine !== "IEC";
