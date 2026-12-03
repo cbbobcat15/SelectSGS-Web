@@ -73,6 +73,169 @@
             cursor: not-allowed;
         }
 
+        .open-project-dialog {
+            width: min(1100px, 96vw);
+            max-height: 92vh;
+            padding: 0;
+            border: 2px solid #004f9f;
+            background: #f2f2f2;
+        }
+
+        .open-project-dialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .open-project-dialog::backdrop {
+            background: rgba(0, 0, 0, .35);
+        }
+
+        .open-project-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            padding: 12px 14px;
+        }
+
+        .open-project-body h2 {
+            margin: 0;
+            font-size: 1rem;
+            color: #004f9f;
+        }
+
+        .open-project-source {
+            font-size: .85rem;
+        }
+
+        .open-project-source strong {
+            display: inline-block;
+            min-width: 14em;
+            padding: 2px 8px;
+            border: 1px solid #9aa8b5;
+            background: #d6d6d6;
+            font-weight: normal;
+        }
+
+        .open-project-filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px 14px;
+            align-items: end;
+        }
+
+        .open-project-filters label {
+            display: grid;
+            gap: 2px;
+            font-size: .78rem;
+            font-weight: bold;
+        }
+
+        .open-project-filters input {
+            height: auto;
+            min-height: 0;
+            margin: 0;
+            padding: 3px 6px;
+            font: inherit;
+            font-weight: normal;
+            min-width: 0;
+        }
+
+        .open-project-filter-note {
+            margin: 0;
+            font-size: .78rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .open-project-table-wrap {
+            min-height: 160px;
+            max-height: 52vh;
+            overflow: auto;
+            border: 1px solid #7d8a96;
+            background: #fff;
+        }
+
+        .open-project-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem;
+        }
+
+        .open-project-table th {
+            position: sticky;
+            top: 0;
+            padding: 5px 8px;
+            border: 1px solid #9aa8b5;
+            background: #e4ecf5;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .open-project-table td {
+            padding: 5px 8px;
+            border: 1px solid #b9a07a;
+            background: #dfb98a;
+            vertical-align: top;
+        }
+
+        .open-project-table tr[aria-selected="true"] td {
+            background: #0a68cf;
+            color: #fff;
+        }
+
+        .open-project-table tbody tr {
+            cursor: pointer;
+        }
+
+        .open-project-hint {
+            margin: 0;
+            font-size: .78rem;
+        }
+
+        .open-project-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .open-project-actions button {
+            min-width: 140px;
+            padding: 6px 14px;
+        }
+
+        .open-project-menu {
+            position: fixed;
+            z-index: 10;
+            padding: 3px;
+            border: 1px solid #7d8a96;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+        }
+
+        .open-project-menu button {
+            display: block;
+            width: 100%;
+            padding: 4px 14px;
+            border: 0;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .open-project-menu button:hover {
+            background: #e4ecf5;
+        }
+
+        @media (max-width: 800px) {
+            .open-project-filters {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         .project-tree-select {
             display: block;
             width: 100%;
@@ -862,10 +1025,40 @@
 </head>
 <body>
 <script>SelectSGSAuth.mountUserBar();</script>
+<dialog id="open-project-dialog" class="open-project-dialog" aria-labelledby="open-project-heading">
+    <div class="open-project-body">
+        <h2 id="open-project-heading">Choose from the listed Saved Projects</h2>
+        <div class="open-project-source">Project source <strong id="open-project-source">This browser</strong></div>
+        <form id="open-project-filters" class="open-project-filters">
+            <label>Last Write<input data-filter="lastWrite" type="text" autocomplete="off"></label>
+            <label>Customer<input data-filter="customer" type="text" autocomplete="off"></label>
+            <label>Project Name<input data-filter="projectName" type="text" autocomplete="off"></label>
+            <label>Contact<input data-filter="contact" type="text" autocomplete="off"></label>
+            <label>Quote #<input data-filter="quoteNumber" type="text" autocomplete="off"></label>
+            <label>Prepared By<input data-filter="preparedBy" type="text" autocomplete="off"></label>
+            <label>Expected Close<input data-filter="expectedClose" type="text" autocomplete="off"></label>
+            <label>Status<input data-filter="status" type="text" autocomplete="off" placeholder="Active / Archived"></label>
+        </form>
+        <p class="open-project-filter-note">Optional filters: all defined filter texts must be found</p>
+        <div class="open-project-table-wrap">
+            <table class="open-project-table">
+                <thead><tr id="open-project-head"></tr></thead>
+                <tbody id="open-project-rows"></tbody>
+            </table>
+        </div>
+        <p class="open-project-hint" id="open-project-hint">Double-click a project to load it. Right-click a project row to optionally delete it. Click a column heading to sort.</p>
+        <div class="open-project-actions">
+            <button id="open-project-cancel" type="button">Cancel</button>
+            <button id="open-project-load" type="button" disabled>Load Project</button>
+            <button id="open-project-rebuild" type="button">Rebuild List</button>
+        </div>
+    </div>
+</dialog>
 <div class="workspace">
 <aside class="project-tree" aria-labelledby="project-tree-heading">
     <h2 id="project-tree-heading">Project Tree</h2>
     <button id="new-project" class="project-tree-new" type="button">New Project</button>
+    <button id="open-project" class="project-tree-new" type="button">Open Project…</button>
     <div class="project-tree-actions" role="group" aria-label="Manage selected project">
         <button id="move-project-up" type="button" disabled>Up</button>
         <button id="move-project-down" type="button" disabled>Down</button>
@@ -3043,6 +3236,155 @@ archiveProjectButton.addEventListener("click", () => {
 deleteProjectButton.addEventListener("click", () => {
     const project = projectTreeProjects.find(item => item.id === activeProjectId);
     if (project) deleteProject(project);
+});
+
+// ---- Open Project browser -------------------------------------------------------------------------------------------
+// Lists every saved project so one can be found with filters and loaded. The rows come from getBrowsableProjects(), which is
+// the single place that decides where projects are read from: today this browser's saved projects, later the shared server
+// database (where an admin sees every user's projects and other users see only what their access level allows).
+const openProjectDialog = document.getElementById("open-project-dialog");
+const openProjectColumns = [
+    { key: "lastWrite", label: "Last Write" },
+    { key: "customer", label: "Customer" },
+    { key: "projectName", label: "Project Name" },
+    { key: "contact", label: "Contact" },
+    { key: "quoteNumber", label: "Quote #" },
+    { key: "preparedBy", label: "Prepared By" },
+    { key: "expectedClose", label: "Expected Close" },
+    { key: "status", label: "Status" }
+];
+let openProjectSort = { key: "lastWrite", direction: -1 };
+let openProjectSelectedId = null;
+let openProjectMenu = null;
+
+function formatLastWrite(isoText) {
+    const date = new Date(isoText);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = number => String(number).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function getBrowsableProjects() {
+    return projectTreeProjects.map(project => {
+        const info = project.project ?? {};
+        const text = value => (typeof value === "string" ? value.trim() : "");
+        return {
+            id: project.id,
+            source: project,
+            lastWrite: formatLastWrite(project.updatedAt),
+            lastWriteTime: Date.parse(project.updatedAt) || 0,
+            customer: text(info.customer),
+            projectName: text(info.projectName),
+            contact: text(info.contact),
+            quoteNumber: text(info.quoteNumber),
+            preparedBy: text(info.preparedBy),
+            expectedClose: text(info.expectedClose),
+            status: project.archived ? "Archived" : "Active"
+        };
+    });
+}
+
+function closeOpenProjectMenu() {
+    openProjectMenu?.remove();
+    openProjectMenu = null;
+}
+
+function renderOpenProjectList() {
+    closeOpenProjectMenu();
+    const filters = [...document.querySelectorAll("#open-project-filters [data-filter]")]
+        .map(input => [input.dataset.filter, input.value.trim().toLowerCase()])
+        .filter(([, text]) => text);
+    const rows = getBrowsableProjects()
+        .filter(row => filters.every(([key, text]) => String(row[key]).toLowerCase().includes(text)))
+        .sort((a, b) => {
+            const sortKey = openProjectSort.key === "lastWrite" ? "lastWriteTime" : openProjectSort.key;
+            const first = a[sortKey];
+            const second = b[sortKey];
+            const result = typeof first === "number" ? first - second : String(first).localeCompare(String(second), undefined, { numeric: true, sensitivity: "base" });
+            return result * openProjectSort.direction;
+        });
+
+    const head = document.getElementById("open-project-head");
+    head.replaceChildren(...openProjectColumns.map(column => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = column.label + (openProjectSort.key === column.key ? (openProjectSort.direction > 0 ? " ▲" : " ▼") : "");
+        cell.addEventListener("click", () => {
+            openProjectSort = { key: column.key, direction: openProjectSort.key === column.key ? -openProjectSort.direction : 1 };
+            renderOpenProjectList();
+        });
+        return cell;
+    }));
+
+    const body = document.getElementById("open-project-rows");
+    body.replaceChildren();
+    if (!rows.some(row => row.id === openProjectSelectedId)) openProjectSelectedId = null;
+    for (const row of rows) {
+        const tableRow = document.createElement("tr");
+        tableRow.setAttribute("aria-selected", String(row.id === openProjectSelectedId));
+        for (const column of openProjectColumns) {
+            const cell = document.createElement("td");
+            cell.textContent = row[column.key];
+            tableRow.append(cell);
+        }
+        tableRow.addEventListener("click", () => {
+            openProjectSelectedId = row.id;
+            for (const other of body.children) other.setAttribute("aria-selected", String(other === tableRow));
+            document.getElementById("open-project-load").disabled = false;
+        });
+        tableRow.addEventListener("dblclick", () => loadBrowsedProject(row.source));
+        tableRow.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            tableRow.click();
+            closeOpenProjectMenu();
+            const menu = document.createElement("div");
+            menu.className = "open-project-menu";
+            const deleteItem = document.createElement("button");
+            deleteItem.type = "button";
+            deleteItem.textContent = "Delete project…";
+            deleteItem.addEventListener("click", () => {
+                closeOpenProjectMenu();
+                openProjectDialog.close();
+                deleteProject(row.source);
+            });
+            menu.append(deleteItem);
+            menu.style.left = `${event.clientX}px`;
+            menu.style.top = `${event.clientY}px`;
+            openProjectDialog.append(menu);
+            openProjectMenu = menu;
+        });
+        body.append(tableRow);
+    }
+    document.getElementById("open-project-load").disabled = openProjectSelectedId === null;
+    document.getElementById("open-project-hint").textContent = rows.length
+        ? `${rows.length} project${rows.length === 1 ? "" : "s"} listed. Double-click a project to load it. Right-click a project row to optionally delete it. Click a column heading to sort.`
+        : "No saved projects match.";
+}
+
+function loadBrowsedProject(project) {
+    openProjectDialog.close();
+    if (project.id !== activeProjectId) activateProject(project);
+}
+
+document.getElementById("open-project").addEventListener("click", () => {
+    loadProjectTree();
+    openProjectSelectedId = activeProjectId;
+    renderOpenProjectList();
+    openProjectDialog.showModal();
+});
+document.getElementById("open-project-filters").addEventListener("input", renderOpenProjectList);
+document.getElementById("open-project-filters").addEventListener("submit", event => event.preventDefault());
+document.getElementById("open-project-cancel").addEventListener("click", () => openProjectDialog.close());
+document.getElementById("open-project-rebuild").addEventListener("click", () => {
+    loadProjectTree();
+    renderOpenProjectList();
+});
+document.getElementById("open-project-load").addEventListener("click", () => {
+    const row = getBrowsableProjects().find(item => item.id === openProjectSelectedId);
+    if (row) loadBrowsedProject(row.source);
+});
+openProjectDialog.addEventListener("click", event => {
+    if (!event.target.closest(".open-project-menu")) closeOpenProjectMenu();
 });
 
 function loadProjectTree() {
