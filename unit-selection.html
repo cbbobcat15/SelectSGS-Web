@@ -2718,7 +2718,7 @@ function findDtUnits() {
         return [{
             ...unit,
             model: `${unit.series}-${unit.model}`,
-            displayModel: `${unit.series}${unit.tube}-${unit.model}`,
+            displayModel: `${unit.series}${unit.tube}${dtCoilMaterialCodes[coilMaterial]}${unit.model}`,
             key: `${unit.series}|${unit.model}|${unit.tube}`,
             ...(hasReheat ? {
                 reheatCoil: "HGR",
