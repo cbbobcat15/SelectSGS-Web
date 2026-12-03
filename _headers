@@ -1,0 +1,8 @@
+# Security headers. GitHub Pages ignores this file; Cloudflare Pages and Netlify apply it automatically.
+# (The same Content-Security-Policy is also set with a <meta> tag in each page, which GitHub Pages does honor.)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

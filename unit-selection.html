@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <title>SelectSGS Web | Unit Selection</title>
     <script src="auth.js"></script>
+<script src="results-table.js?v=20261203-1400"></script>
     <script>SelectSGSAuth.requireLogin();</script>
 
     <style>
@@ -766,15 +767,15 @@
             <table class="btr-results-table">
                 <thead>
                     <tr id="btr-results-header">
-                        <th scope="col" data-btr-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="model">Model</button></th>
-                        <th scope="col" data-btr-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-btr-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
-                        <th scope="col" data-btr-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
-                        <th scope="col" data-btr-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="capacityDifference">Cap % Diff</button></th>
-                        <th scope="col" data-btr-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
-                        <th scope="col" data-btr-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="airFlowCfm">CFM</button></th>
-                        <th scope="col" data-btr-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-btr-sort-button="listPrice">List Price</button></th>
-                        <th scope="col" data-btr-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="fanHp">Fan HP</button></th>
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHp">Fan HP</button></th>
                     </tr>
                 </thead>
                 <tbody id="btr-results-rows"></tbody>
@@ -814,15 +815,15 @@
             <table class="btr-results-table">
                 <thead>
                     <tr id="stc-results-header">
-                        <th scope="col" data-stc-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="model">Model</button></th>
-                        <th scope="col" data-stc-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
-                        <th scope="col" data-stc-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
-                        <th scope="col" data-stc-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="capacityDifference">Cap % Diff</button></th>
-                        <th scope="col" data-stc-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
-                        <th scope="col" data-stc-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="airFlowCfm">CFM</button></th>
-                        <th scope="col" data-stc-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="fanHp">Fan HP</button></th>
-                        <th scope="col" data-stc-sort="motorRpm" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="motorRpm">Motor RPM</button></th>
-                        <th scope="col" data-stc-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-stc-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHp">Fan HP</button></th>
+                        <th scope="col" data-sort="motorRpm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="motorRpm">Motor RPM</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
                     </tr>
                 </thead>
                 <tbody id="stc-results-rows"></tbody>
@@ -869,15 +870,15 @@
             <table class="btr-results-table">
                 <thead>
                     <tr id="cf-results-header">
-                        <th scope="col" data-cf-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="model">Model</button></th>
-                        <th scope="col" data-cf-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-cf-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
-                        <th scope="col" data-cf-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
-                        <th scope="col" data-cf-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="capacityDifference">Cap % Diff</button></th>
-                        <th scope="col" data-cf-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
-                        <th scope="col" data-cf-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="airFlowCfm">CFM</button></th>
-                        <th scope="col" data-cf-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="fanHpTotal">Fan HP</button></th>
-                        <th scope="col" data-cf-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-cf-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHpTotal">Fan HP</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
                     </tr>
                 </thead>
                 <tbody id="cf-results-rows"></tbody>
@@ -924,15 +925,15 @@
             <table class="btr-results-table">
                 <thead>
                     <tr id="fl-results-header">
-                        <th scope="col" data-fl-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="model">Model</button></th>
-                        <th scope="col" data-fl-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-fl-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
-                        <th scope="col" data-fl-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
-                        <th scope="col" data-fl-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="capacityDifference">Cap % Diff</button></th>
-                        <th scope="col" data-fl-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
-                        <th scope="col" data-fl-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="airFlowCfm">CFM</button></th>
-                        <th scope="col" data-fl-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="fanHpTotal">Fan HP</button></th>
-                        <th scope="col" data-fl-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-fl-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHpTotal">Fan HP</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
                     </tr>
                 </thead>
                 <tbody id="fl-results-rows"></tbody>
@@ -996,16 +997,16 @@
             <table class="btr-results-table">
                 <thead>
                     <tr id="dt-results-header">
-                        <th scope="col" data-dt-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="model">Model</button></th>
-                        <th scope="col" data-dt-sort="rowsDeep" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="rowsDeep">Rows</button></th>
-                        <th scope="col" data-dt-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-dt-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
-                        <th scope="col" data-dt-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
-                        <th scope="col" data-dt-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="capacityDifference">Cap % Diff</button></th>
-                        <th scope="col" data-dt-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
-                        <th scope="col" data-dt-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="airFlowCfm">CFM</button></th>
-                        <th scope="col" data-dt-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="fanHpTotal">Fan HP</button></th>
-                        <th scope="col" data-dt-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-dt-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="rowsDeep" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="rowsDeep">Rows</button></th>
+                        <th scope="col" data-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHpTotal">Fan HP</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
                     </tr>
                 </thead>
                 <tbody id="dt-results-rows"></tbody>
@@ -1322,10 +1323,6 @@ let sortDirection = "asc";
 let currentResultDetails;
 let selectedUnitModel = null;
 let selectedCellCount = null;
-let btrMatchingUnits = [];
-let selectedBtrUnitModel = null;
-let stcMatchingUnits = [];
-let selectedStcUnitModel = null;
 let activeProductLine = "IEC";
 const quoteUnitNumber = Number(new URLSearchParams(window.location.search).get("unit"));
 const productLineSelect = document.getElementById("product-line");
@@ -1353,8 +1350,6 @@ const stcResultsStatus = document.getElementById("stc-results-status");
 const stcCapacityUnderInput = document.getElementById("stc-capacity-under");
 const stcCapacityOverInput = document.getElementById("stc-capacity-over");
 const stcFpiFilterSelect = document.getElementById("stc-fpi-filter");
-let cfMatchingUnits = [];
-let selectedCfUnitKey = null;
 const cfSelectionFields = document.getElementById("cf-selection-fields");
 const cfRefrigerantSelect = document.getElementById("cf-refrigerant");
 const cfTubeFilterSelect = document.getElementById("cf-tube-filter");
@@ -1368,10 +1363,6 @@ const cfResultsStatus = document.getElementById("cf-results-status");
 const cfCapacityUnderInput = document.getElementById("cf-capacity-under");
 const cfCapacityOverInput = document.getElementById("cf-capacity-over");
 const cfFpiFilterSelect = document.getElementById("cf-fpi-filter");
-let flMatchingUnits = [];
-let dtMatchingUnits = [];
-let selectedDtUnitKey = null;
-let selectedFlUnitKey = null;
 const flSelectionFields = document.getElementById("fl-selection-fields");
 const flRefrigerantSelect = document.getElementById("fl-refrigerant");
 const flTubeFilterSelect = document.getElementById("fl-tube-filter");
@@ -1501,43 +1492,108 @@ function updateBtrSelectionVisibility() {
         : "N/A";
 }
 
+// The evaporator results tables share their sorting, selection and keyboard handling (results-table.js); each line supplies
+// how a unit is identified and the text of its columns.
+const formatTr = value => Number.isFinite(value) ? value.toFixed(2) : "N/A";
+const formatCapacityDifference = value => `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+const formatCount = value => Number.isFinite(value) ? value.toLocaleString() : "N/A";
+const formatListPrice = value => value ? formatCurrency(value) : "N/A";
+const enableAddToQuote = () => {
+    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100;
+};
+const createResultsTable = (line, statusElement, idField, rowValues, sortValue) => window.selectSgsResultsTable.create({
+    rowsBody: document.getElementById(`${line}-results-rows`),
+    header: document.getElementById(`${line}-results-header`),
+    statusElement, idField, rowValues, sortValue, onSelect: enableAddToQuote
+});
+const resultsTables = {
+    btr: createResultsTable("btr", btrResultsStatus, "model", unit => [
+        `${unit.model}${unit.reheatCoil === "HGR" ? "/2" : ""}`,
+        String(unit.finsPerInch),
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatBtrNumber(unit.airFlowCfm, 0),
+        formatCurrency(unit.listPrice),
+        `${formatBtrNumber(unit.fanHp)} HP`
+    ]),
+    stc: createResultsTable("stc", stcResultsStatus, "model", unit => [
+        unit.model,
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatCount(unit.airFlowCfm),
+        unit.fanHp,
+        formatCount(unit.motorRpm),
+        formatListPrice(unit.listPrice)
+    ], (unit, key) => {
+        // STC fan HP is text such as "2 x 1/2"; sort by the total horsepower.
+        if (key !== "fanHp") return window.selectSgsResultsTable.defaultSortValue(unit, key);
+        const match = /^(\d+)\s*x\s*(?:(\d+)\/(\d+)|(\d+(?:\.\d+)?))/.exec(String(unit.fanHp ?? ""));
+        if (!match) return null;
+        const horsepower = match[2] ? Number(match[2]) / Number(match[3]) : Number(match[4]);
+        return Number(match[1]) * horsepower;
+    }),
+    cf: createResultsTable("cf", cfResultsStatus, "key", unit => [
+        unit.model,
+        unit.finsPerInch,
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatCount(unit.airFlowCfm),
+        unit.fanHpLabel,
+        formatListPrice(unit.listPrice)
+    ]),
+    fl: createResultsTable("fl", flResultsStatus, "key", unit => [
+        unit.model,
+        unit.finsPerInch,
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatCount(unit.airFlowCfm),
+        unit.fanHpLabel,
+        formatListPrice(unit.listPrice)
+    ]),
+    dt: createResultsTable("dt", dtResultsStatus, "key", unit => [
+        unit.displayModel,
+        unit.reheatCoil === "HGR" ? `${unit.rowsDeep}+2` : unit.rowsDeep,
+        unit.finsPerInch,
+        formatTr(unit.actualTr),
+        formatTr(unit.dtmTr),
+        formatCapacityDifference(unit.capacityDifference),
+        formatBtrNumber(unit.faceVelocity, 0),
+        formatCount(unit.airFlowCfm),
+        unit.fanHpLabel,
+        formatListPrice(unit.listPrice)
+    ], (unit, key) => key === "model" ? unit.displayModel : window.selectSgsResultsTable.defaultSortValue(unit, key))
+};
+
 function clearBtrResults() {
-    btrMatchingUnits = [];
-    selectedBtrUnitModel = null;
-    btrResultsRows.replaceChildren();
-    btrResultsStatus.textContent = "Click Find Units to refresh the results.";
+    resultsTables.btr.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
 function clearCfResults() {
-    cfMatchingUnits = [];
-    selectedCfUnitKey = null;
-    cfResultsRows.replaceChildren();
-    cfResultsStatus.textContent = "Click Find Units to refresh the results.";
+    resultsTables.cf.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
 function clearFlResults() {
-    flMatchingUnits = [];
-    selectedFlUnitKey = null;
-    flResultsRows.replaceChildren();
-    flResultsStatus.textContent = "Click Find Units to refresh the results.";
+    resultsTables.fl.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
 function clearDtResults() {
-    dtMatchingUnits = [];
-    selectedDtUnitKey = null;
-    dtResultsRows.replaceChildren();
-    dtResultsStatus.textContent = "Click Find Units to refresh the results.";
+    resultsTables.dt.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
 function clearStcResults() {
-    stcMatchingUnits = [];
-    selectedStcUnitModel = null;
-    stcResultsRows.replaceChildren();
-    stcResultsStatus.textContent = "Click Find Units to refresh the results.";
+    resultsTables.stc.clear("Click Find Units to refresh the results.");
     addToQuoteButton.disabled = true;
 }
 
@@ -1593,8 +1649,8 @@ function formatCurrency(value) {
 }
 
 function findBtrUnits() {
-    btrMatchingUnits = [];
-    selectedBtrUnitModel = null;
+    resultsTables.btr.units = [];
+    resultsTables.btr.selectedKey = null;
     addToQuoteButton.disabled = true;
     btrResultsRows.replaceChildren();
     const invalidDesignInput = btrDesignInputs.find(input => !input.checkValidity());
@@ -1693,8 +1749,8 @@ function findBtrUnits() {
         }];
     });
 
-    btrMatchingUnits = matches;
-    renderBtrResultsRows();
+    resultsTables.btr.units = matches;
+    resultsTables.btr.render();
     if (missingPricing.length) {
         btrResultsStatus.textContent = `Pricing is unavailable for ${missingPricing.join(", ")}. Refresh the pricing data and try again.`;
         console.error("BTR list pricing is unavailable.", missingPricing);
@@ -1705,85 +1761,9 @@ function findBtrUnits() {
     }
 }
 
-let btrSortKey = "listPrice";
-let btrSortDirection = "asc";
-
-function getBtrSortValue(unit, key) {
-    if (key === "model") return unit.model;
-    const value = unit[key];
-    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
-}
-
-function renderBtrResultsRows() {
-    const direction = btrSortDirection === "asc" ? 1 : -1;
-    const sortedUnits = [...btrMatchingUnits].sort((first, second) => {
-        const firstValue = getBtrSortValue(first, btrSortKey);
-        const secondValue = getBtrSortValue(second, btrSortKey);
-        if (firstValue === null && secondValue === null) return 0;
-        if (firstValue === null) return 1;
-        if (secondValue === null) return -1;
-        const comparison = typeof firstValue === "string"
-            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
-            : firstValue - secondValue;
-        return comparison * direction || first.model.localeCompare(second.model, undefined, { numeric: true });
-    });
-    for (const header of document.querySelectorAll("#btr-results-header th")) {
-        header.setAttribute("aria-sort", header.dataset.btrSort !== btrSortKey
-            ? "none"
-            : btrSortDirection === "asc" ? "ascending" : "descending");
-    }
-    btrResultsRows.replaceChildren();
-    for (const unit of sortedUnits) {
-        const row = document.createElement("tr");
-        row.dataset.unitModel = unit.model;
-        row.tabIndex = 0;
-        row.setAttribute("aria-selected", String(unit.model === selectedBtrUnitModel));
-        const values = [
-            `${unit.model}${unit.reheatCoil === "HGR" ? "/2" : ""}`,
-            String(unit.finsPerInch),
-            unit.actualTr.toFixed(2),
-            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
-            `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
-            formatBtrNumber(unit.faceVelocity, 0),
-            formatBtrNumber(unit.airFlowCfm, 0),
-            formatCurrency(unit.listPrice),
-            `${formatBtrNumber(unit.fanHp)} HP`
-        ];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        btrResultsRows.append(row);
-    }
-}
-
-document.getElementById("btr-results-header").addEventListener("click", event => {
-    const button = event.target.closest("[data-btr-sort-button]");
-    if (!button) return;
-    const key = button.dataset.btrSortButton;
-    if (key === btrSortKey) {
-        btrSortDirection = btrSortDirection === "asc" ? "desc" : "asc";
-    } else {
-        btrSortKey = key;
-        btrSortDirection = "asc";
-    }
-    renderBtrResultsRows();
-});
-
-function selectBtrUnit(model) {
-    if (!btrMatchingUnits.some(unit => unit.model === model)) return;
-    selectedBtrUnitModel = model;
-    for (const row of btrResultsRows.rows) {
-        row.setAttribute("aria-selected", String(row.dataset.unitModel === model));
-    }
-    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) ||
-        quoteUnitNumber < 1 || quoteUnitNumber > 100;
-}
-
 function findStcUnits() {
-    stcMatchingUnits = [];
-    selectedStcUnitModel = null;
+    resultsTables.stc.units = [];
+    resultsTables.stc.selectedKey = null;
     addToQuoteButton.disabled = true;
     stcResultsRows.replaceChildren();
     const invalidDesignInput = btrDesignInputs.find(input => !input.checkValidity());
@@ -1853,7 +1833,7 @@ function findStcUnits() {
     }
 
     const missingCorrectionModels = new Set();
-    stcMatchingUnits = availableUnits.flatMap(unit => {
+    resultsTables.stc.units = availableUnits.flatMap(unit => {
         if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
         const catalogCoilCapacity = unit[capacityKey];
         if (!Number.isFinite(catalogCoilCapacity)) return [];
@@ -1925,126 +1905,18 @@ function findStcUnits() {
     });
 
     if (missingCorrectionModels.size) {
-        stcMatchingUnits = [];
+        resultsTables.stc.units = [];
         stcResultsStatus.textContent =
             `STC correction factors are missing for ${[...missingCorrectionModels].join(", ")}. Refresh the rating data.`;
         console.error("STC correction factors are missing.", [...missingCorrectionModels]);
         return;
     }
 
-    renderStcResultsRows();
-    stcResultsStatus.textContent = stcMatchingUnits.length
+    resultsTables.stc.render();
+    stcResultsStatus.textContent = resultsTables.stc.units.length
         ? ""
         : `No STC coils match the selected capacity range and ${coilRatingCondition} rating condition.`;
 }
-
-let stcSortKey = "listPrice";
-let stcSortDirection = "asc";
-
-function getStcSortValue(unit, key) {
-    if (key === "fanHp") {
-        const match = /^(\d+)\s*x\s*(?:(\d+)\/(\d+)|(\d+(?:\.\d+)?))/.exec(String(unit.fanHp ?? ""));
-        if (!match) return null;
-        const horsepower = match[2] ? Number(match[2]) / Number(match[3]) : Number(match[4]);
-        return Number(match[1]) * horsepower;
-    }
-    if (key === "model") return unit.model;
-    const value = unit[key];
-    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
-}
-
-function renderStcResultsRows() {
-    const direction = stcSortDirection === "asc" ? 1 : -1;
-    const sortedUnits = [...stcMatchingUnits].sort((first, second) => {
-        const firstValue = getStcSortValue(first, stcSortKey);
-        const secondValue = getStcSortValue(second, stcSortKey);
-        if (firstValue === null && secondValue === null) return 0;
-        if (firstValue === null) return 1;
-        if (secondValue === null) return -1;
-        const comparison = typeof firstValue === "string"
-            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
-            : firstValue - secondValue;
-        return comparison * direction || first.model.localeCompare(second.model, undefined, { numeric: true });
-    });
-    for (const header of document.querySelectorAll("#stc-results-header th")) {
-        header.setAttribute("aria-sort", header.dataset.stcSort !== stcSortKey
-            ? "none"
-            : stcSortDirection === "asc" ? "ascending" : "descending");
-    }
-    stcResultsRows.replaceChildren();
-    for (const unit of sortedUnits) {
-        const row = document.createElement("tr");
-        row.dataset.unitModel = unit.model;
-        row.tabIndex = 0;
-        row.setAttribute("aria-selected", String(unit.model === selectedStcUnitModel));
-        const values = [
-            unit.model,
-            unit.actualTr.toFixed(2),
-            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
-            `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
-            formatBtrNumber(unit.faceVelocity, 0),
-            Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
-            unit.fanHp,
-            Number.isFinite(unit.motorRpm) ? unit.motorRpm.toLocaleString() : "N/A",
-            unit.listPrice ? formatCurrency(unit.listPrice) : "N/A"
-        ];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        stcResultsRows.append(row);
-    }
-}
-
-document.getElementById("stc-results-header").addEventListener("click", event => {
-    const button = event.target.closest("[data-stc-sort-button]");
-    if (!button) return;
-    const key = button.dataset.stcSortButton;
-    if (key === stcSortKey) {
-        stcSortDirection = stcSortDirection === "asc" ? "desc" : "asc";
-    } else {
-        stcSortKey = key;
-        stcSortDirection = "asc";
-    }
-    renderStcResultsRows();
-});
-
-function selectStcUnit(model) {
-    if (!stcMatchingUnits.some(unit => unit.model === model)) return;
-    selectedStcUnitModel = model;
-    for (const row of stcResultsRows.rows) {
-        row.setAttribute("aria-selected", String(row.dataset.unitModel === model));
-    }
-    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) ||
-        quoteUnitNumber < 1 || quoteUnitNumber > 100;
-}
-
-btrResultsRows.addEventListener("click", event => {
-    const row = event.target.closest("tr[data-unit-model]");
-    if (row) selectBtrUnit(row.dataset.unitModel);
-});
-
-btrResultsRows.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") &&
-        event.target.matches("tr[data-unit-model]")) {
-        event.preventDefault();
-        selectBtrUnit(event.target.dataset.unitModel);
-    }
-});
-
-stcResultsRows.addEventListener("click", event => {
-    const row = event.target.closest("tr[data-unit-model]");
-    if (row) selectStcUnit(row.dataset.unitModel);
-});
-
-stcResultsRows.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") &&
-        event.target.matches("tr[data-unit-model]")) {
-        event.preventDefault();
-        selectStcUnit(event.target.dataset.unitModel);
-    }
-});
 
 const cfCoilMaterialCodes = { AL: "A", SS: "B", CU: "C", HDG: "S" };
 const cfDefrostPriceKeys = { A: "A_HGC", HGC: "A_HGC", HGS: "HGS_HGP", HGP: "HGS_HGP", ED: "ED", EDL: "EDL" };
@@ -2079,8 +1951,8 @@ function refrigerantFeedRequiresD() {
 }
 
 function findCfUnits() {
-    cfMatchingUnits = [];
-    selectedCfUnitKey = null;
+    resultsTables.cf.units = [];
+    resultsTables.cf.selectedKey = null;
     addToQuoteButton.disabled = true;
     cfResultsRows.replaceChildren();
     const invalidDesignInput = btrDesignInputs.find(input => !input.checkValidity());
@@ -2143,7 +2015,7 @@ function findCfUnits() {
     const maximumFaceVelocity = Number(roomTemperatureInput.value) > 34 ? 630 : Infinity;
     const missingCorrectionModels = new Set();
 
-    cfMatchingUnits = availableUnits.flatMap(unit => {
+    resultsTables.cf.units = availableUnits.flatMap(unit => {
         if (unit.esp !== esp || (tubeFilter && unit.tube !== tubeFilter)) return [];
         if (unit.tube === "E" && threeQuarterInchOnly) return [];
         if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
@@ -2205,107 +2077,18 @@ function findCfUnits() {
     });
 
     if (missingCorrectionModels.size) {
-        cfMatchingUnits = [];
+        resultsTables.cf.units = [];
         cfResultsStatus.textContent =
             `CF correction factors are missing for ${[...missingCorrectionModels].slice(0, 5).join(", ")}. Refresh the rating data.`;
         console.error("CF correction factors are missing.", [...missingCorrectionModels]);
         return;
     }
 
-    renderCfResultsRows();
-    cfResultsStatus.textContent = cfMatchingUnits.length
+    resultsTables.cf.render();
+    cfResultsStatus.textContent = resultsTables.cf.units.length
         ? ""
         : `No CF coils match the selected capacity range and ${coilRatingCondition} rating condition.`;
 }
-
-let cfSortKey = "listPrice";
-let cfSortDirection = "asc";
-
-function getCfSortValue(unit, key) {
-    if (key === "model") return unit.model;
-    const value = unit[key];
-    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
-}
-
-function renderCfResultsRows() {
-    const direction = cfSortDirection === "asc" ? 1 : -1;
-    const sortedUnits = [...cfMatchingUnits].sort((first, second) => {
-        const firstValue = getCfSortValue(first, cfSortKey);
-        const secondValue = getCfSortValue(second, cfSortKey);
-        if (firstValue === null && secondValue === null) return 0;
-        if (firstValue === null) return 1;
-        if (secondValue === null) return -1;
-        const comparison = typeof firstValue === "string"
-            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
-            : firstValue - secondValue;
-        return comparison * direction || first.key.localeCompare(second.key, undefined, { numeric: true });
-    });
-    for (const header of document.querySelectorAll("#cf-results-header th")) {
-        header.setAttribute("aria-sort", header.dataset.cfSort !== cfSortKey
-            ? "none"
-            : cfSortDirection === "asc" ? "ascending" : "descending");
-    }
-    cfResultsRows.replaceChildren();
-    for (const unit of sortedUnits) {
-        const row = document.createElement("tr");
-        row.dataset.unitKey = unit.key;
-        row.tabIndex = 0;
-        row.setAttribute("aria-selected", String(unit.key === selectedCfUnitKey));
-        const values = [
-            unit.model,
-            unit.finsPerInch,
-            unit.actualTr.toFixed(2),
-            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
-            `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
-            formatBtrNumber(unit.faceVelocity, 0),
-            Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
-            unit.fanHpLabel,
-            unit.listPrice ? formatCurrency(unit.listPrice) : "N/A"
-        ];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        cfResultsRows.append(row);
-    }
-}
-
-document.getElementById("cf-results-header").addEventListener("click", event => {
-    const button = event.target.closest("[data-cf-sort-button]");
-    if (!button) return;
-    const key = button.dataset.cfSortButton;
-    if (key === cfSortKey) {
-        cfSortDirection = cfSortDirection === "asc" ? "desc" : "asc";
-    } else {
-        cfSortKey = key;
-        cfSortDirection = "asc";
-    }
-    renderCfResultsRows();
-});
-
-function selectCfUnit(key) {
-    if (!cfMatchingUnits.some(unit => unit.key === key)) return;
-    selectedCfUnitKey = key;
-    for (const row of cfResultsRows.rows) {
-        row.setAttribute("aria-selected", String(row.dataset.unitKey === key));
-    }
-    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) ||
-        quoteUnitNumber < 1 || quoteUnitNumber > 100;
-}
-
-cfResultsRows.addEventListener("click", event => {
-    const row = event.target.closest("tr[data-unit-key]");
-    if (row) selectCfUnit(row.dataset.unitKey);
-});
-
-cfResultsRows.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") &&
-        event.target.matches("tr[data-unit-key]")) {
-        event.preventDefault();
-        selectCfUnit(event.target.dataset.unitKey);
-    }
-});
 
 const flCoilMaterialCodes = { AL: "A", SS: "B", CU: "C", HDG: "S" };
 const flDefrostPriceKeys = { WD: "WD", A: "A_HGC", HGC: "A_HGC", HGS: "HGS_HGP", HGP: "HGS_HGP", ED: "ED", EDL: "EDL" };
@@ -2340,8 +2123,8 @@ function flRequiresThreeQuarterTube() {
 }
 
 function findFlUnits() {
-    flMatchingUnits = [];
-    selectedFlUnitKey = null;
+    resultsTables.fl.units = [];
+    resultsTables.fl.selectedKey = null;
     addToQuoteButton.disabled = true;
     flResultsRows.replaceChildren();
     const invalidDesignInput = btrDesignInputs.find(input => !input.checkValidity());
@@ -2404,7 +2187,7 @@ function findFlUnits() {
     const maximumFaceVelocity = Number(roomTemperatureInput.value) > 34 ? 630 : Infinity;
     const missingCorrectionModels = new Set();
 
-    flMatchingUnits = availableUnits.flatMap(unit => {
+    resultsTables.fl.units = availableUnits.flatMap(unit => {
         if (unit.esp !== esp || (tubeFilter && unit.tube !== tubeFilter)) return [];
         if (unit.tube === "E" && threeQuarterInchOnly) return [];
         if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
@@ -2466,107 +2249,18 @@ function findFlUnits() {
     });
 
     if (missingCorrectionModels.size) {
-        flMatchingUnits = [];
+        resultsTables.fl.units = [];
         flResultsStatus.textContent =
             `FL correction factors are missing for ${[...missingCorrectionModels].slice(0, 5).join(", ")}. Refresh the rating data.`;
         console.error("FL correction factors are missing.", [...missingCorrectionModels]);
         return;
     }
 
-    renderFlResultsRows();
-    flResultsStatus.textContent = flMatchingUnits.length
+    resultsTables.fl.render();
+    flResultsStatus.textContent = resultsTables.fl.units.length
         ? ""
         : `No FL coils match the selected capacity range and ${coilRatingCondition} rating condition.`;
 }
-
-let flSortKey = "listPrice";
-let flSortDirection = "asc";
-
-function getFlSortValue(unit, key) {
-    if (key === "model") return unit.model;
-    const value = unit[key];
-    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
-}
-
-function renderFlResultsRows() {
-    const direction = flSortDirection === "asc" ? 1 : -1;
-    const sortedUnits = [...flMatchingUnits].sort((first, second) => {
-        const firstValue = getFlSortValue(first, flSortKey);
-        const secondValue = getFlSortValue(second, flSortKey);
-        if (firstValue === null && secondValue === null) return 0;
-        if (firstValue === null) return 1;
-        if (secondValue === null) return -1;
-        const comparison = typeof firstValue === "string"
-            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
-            : firstValue - secondValue;
-        return comparison * direction || first.key.localeCompare(second.key, undefined, { numeric: true });
-    });
-    for (const header of document.querySelectorAll("#fl-results-header th")) {
-        header.setAttribute("aria-sort", header.dataset.flSort !== flSortKey
-            ? "none"
-            : flSortDirection === "asc" ? "ascending" : "descending");
-    }
-    flResultsRows.replaceChildren();
-    for (const unit of sortedUnits) {
-        const row = document.createElement("tr");
-        row.dataset.unitKey = unit.key;
-        row.tabIndex = 0;
-        row.setAttribute("aria-selected", String(unit.key === selectedFlUnitKey));
-        const values = [
-            unit.model,
-            unit.finsPerInch,
-            unit.actualTr.toFixed(2),
-            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
-            `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
-            formatBtrNumber(unit.faceVelocity, 0),
-            Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
-            unit.fanHpLabel,
-            unit.listPrice ? formatCurrency(unit.listPrice) : "N/A"
-        ];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        flResultsRows.append(row);
-    }
-}
-
-document.getElementById("fl-results-header").addEventListener("click", event => {
-    const button = event.target.closest("[data-fl-sort-button]");
-    if (!button) return;
-    const key = button.dataset.flSortButton;
-    if (key === flSortKey) {
-        flSortDirection = flSortDirection === "asc" ? "desc" : "asc";
-    } else {
-        flSortKey = key;
-        flSortDirection = "asc";
-    }
-    renderFlResultsRows();
-});
-
-function selectFlUnit(key) {
-    if (!flMatchingUnits.some(unit => unit.key === key)) return;
-    selectedFlUnitKey = key;
-    for (const row of flResultsRows.rows) {
-        row.setAttribute("aria-selected", String(row.dataset.unitKey === key));
-    }
-    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) ||
-        quoteUnitNumber < 1 || quoteUnitNumber > 100;
-}
-
-flResultsRows.addEventListener("click", event => {
-    const row = event.target.closest("tr[data-unit-key]");
-    if (row) selectFlUnit(row.dataset.unitKey);
-});
-
-flResultsRows.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") &&
-        event.target.matches("tr[data-unit-key]")) {
-        event.preventDefault();
-        selectFlUnit(event.target.dataset.unitKey);
-    }
-});
 
 const dtRefrigerantCodes = { R717: "A", R22: "V", R404A: "S", R507: "P" };
 const dtCoilMaterialCodes = { AL: "A", SS: "B", CU: "C", HDG: "S" };
@@ -2610,8 +2304,8 @@ function getDtLowSuctionFactor(coilTemperature) {
 }
 
 function findDtUnits() {
-    dtMatchingUnits = [];
-    selectedDtUnitKey = null;
+    resultsTables.dt.units = [];
+    resultsTables.dt.selectedKey = null;
     addToQuoteButton.disabled = true;
     dtResultsRows.replaceChildren();
     const invalidDesignInput = btrDesignInputs.find(input => !input.checkValidity());
@@ -2687,7 +2381,7 @@ function findDtUnits() {
         return;
     }
 
-    dtMatchingUnits = availableUnits.flatMap(unit => {
+    resultsTables.dt.units = availableUnits.flatMap(unit => {
         // 5/8" tube units are stainless only; other materials are 3/4" tube.
         if (!Number.isFinite(unit.weightsLb?.[coilMaterial]) || tubeFilter && unit.tube !== tubeFilter) return [];
         if (seriesFilter && unit.series !== seriesFilter) return [];
@@ -2750,107 +2444,17 @@ function findDtUnits() {
         }];
     });
 
-    renderDtResultsRows();
+    resultsTables.dt.render();
     const dtNotes = [
         targetTd > 20 ? "DT/DTX ratings are valid for TDs of 20°F or less." : "",
         hasReheat ? "HGR adds two rows to the selected coil, so it is unavailable for 8-row and 6 FPI coils (no 10-row or 8-row 6 FPI data)." : "",
-        dtMatchingUnits.some(unit => unit.tube === "C")
+        resultsTables.dt.units.some(unit => unit.tube === "C")
             ? "5/8\" tube air flow, face velocity and surface area are copied from the 3/4\" coil and are pending factory review." : ""
     ].filter(Boolean);
-    dtResultsStatus.textContent = dtMatchingUnits.length
+    dtResultsStatus.textContent = resultsTables.dt.units.length
         ? dtNotes.length ? `Note: ${dtNotes.join(" ")}` : ""
         : `No DT/DTX coils match the selected capacity range and ${coilRatingCondition} rating condition.${hasReheat ? " " + dtNotes.filter(note => note.startsWith("HGR")).join(" ") : ""}`;
 }
-
-let dtSortKey = "listPrice";
-let dtSortDirection = "asc";
-
-function getDtSortValue(unit, key) {
-    if (key === "model") return unit.displayModel;
-    const value = unit[key];
-    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
-}
-
-function renderDtResultsRows() {
-    const direction = dtSortDirection === "asc" ? 1 : -1;
-    const sortedUnits = [...dtMatchingUnits].sort((first, second) => {
-        const firstValue = getDtSortValue(first, dtSortKey);
-        const secondValue = getDtSortValue(second, dtSortKey);
-        if (firstValue === null && secondValue === null) return 0;
-        if (firstValue === null) return 1;
-        if (secondValue === null) return -1;
-        const comparison = typeof firstValue === "string"
-            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
-            : firstValue - secondValue;
-        return comparison * direction || first.key.localeCompare(second.key, undefined, { numeric: true });
-    });
-    for (const header of document.querySelectorAll("#dt-results-header th")) {
-        header.setAttribute("aria-sort", header.dataset.dtSort !== dtSortKey
-            ? "none"
-            : dtSortDirection === "asc" ? "ascending" : "descending");
-    }
-    dtResultsRows.replaceChildren();
-    for (const unit of sortedUnits) {
-        const row = document.createElement("tr");
-        row.dataset.unitKey = unit.key;
-        row.tabIndex = 0;
-        row.setAttribute("aria-selected", String(unit.key === selectedDtUnitKey));
-        const values = [
-            unit.displayModel,
-            unit.reheatCoil === "HGR" ? `${unit.rowsDeep}+2` : unit.rowsDeep,
-            unit.finsPerInch,
-            unit.actualTr.toFixed(2),
-            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
-            `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
-            formatBtrNumber(unit.faceVelocity, 0),
-            Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
-            unit.fanHpLabel,
-            unit.listPrice ? formatCurrency(unit.listPrice) : "N/A"
-        ];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        dtResultsRows.append(row);
-    }
-}
-
-document.getElementById("dt-results-header").addEventListener("click", event => {
-    const button = event.target.closest("[data-dt-sort-button]");
-    if (!button) return;
-    const key = button.dataset.dtSortButton;
-    if (key === dtSortKey) {
-        dtSortDirection = dtSortDirection === "asc" ? "desc" : "asc";
-    } else {
-        dtSortKey = key;
-        dtSortDirection = "asc";
-    }
-    renderDtResultsRows();
-});
-
-function selectDtUnit(key) {
-    if (!dtMatchingUnits.some(unit => unit.key === key)) return;
-    selectedDtUnitKey = key;
-    for (const row of dtResultsRows.rows) {
-        row.setAttribute("aria-selected", String(row.dataset.unitKey === key));
-    }
-    addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) ||
-        quoteUnitNumber < 1 || quoteUnitNumber > 100;
-}
-
-dtResultsRows.addEventListener("click", event => {
-    const row = event.target.closest("tr[data-unit-key]");
-    if (row) selectDtUnit(row.dataset.unitKey);
-});
-
-dtResultsRows.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") &&
-        event.target.matches("tr[data-unit-key]")) {
-        event.preventDefault();
-        selectDtUnit(event.target.dataset.unitKey);
-    }
-});
 
 function renderMatchingUnits(result) {
     const { minimumCapacity, maximumCapacity, correctionFactor } = currentResultDetails;
@@ -3023,7 +2627,7 @@ function selectMatchingUnit(model, cellCount) {
 
 document.getElementById("add-to-quote").addEventListener("click", () => {
     if (activeProductLine === "CF") {
-        const selectedUnit = cfMatchingUnits.find(unit => unit.key === selectedCfUnitKey);
+        const selectedUnit = resultsTables.cf.units.find(unit => unit.key === resultsTables.cf.selectedKey);
         if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
             return;
         }
@@ -3064,7 +2668,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
     }
 
     if (activeProductLine === "DT") {
-        const selectedUnit = dtMatchingUnits.find(unit => unit.key === selectedDtUnitKey);
+        const selectedUnit = resultsTables.dt.units.find(unit => unit.key === resultsTables.dt.selectedKey);
         if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
             return;
         }
@@ -3107,7 +2711,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
     }
 
     if (activeProductLine === "FL") {
-        const selectedUnit = flMatchingUnits.find(unit => unit.key === selectedFlUnitKey);
+        const selectedUnit = resultsTables.fl.units.find(unit => unit.key === resultsTables.fl.selectedKey);
         if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
             return;
         }
@@ -3148,7 +2752,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
     }
 
     if (activeProductLine === "STC") {
-        const selectedUnit = stcMatchingUnits.find(unit => unit.model === selectedStcUnitModel);
+        const selectedUnit = resultsTables.stc.units.find(unit => unit.model === resultsTables.stc.selectedKey);
         if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
             return;
         }
@@ -3186,7 +2790,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
     }
 
     if (activeProductLine === "BTR") {
-        const selectedUnit = btrMatchingUnits.find(unit => unit.model === selectedBtrUnitModel);
+        const selectedUnit = resultsTables.btr.units.find(unit => unit.model === resultsTables.btr.selectedKey);
         if (!selectedUnit || !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100) {
             return;
         }
@@ -3399,8 +3003,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     btrCapacityOverInput.value = String(savedUnit.capacityOver ?? 15);
                     updateBtrSelectionVisibility();
                     findBtrUnits();
-                    if (btrMatchingUnits.some(unit => unit.model === savedUnit.model)) {
-                        selectBtrUnit(savedUnit.model);
+                    if (resultsTables.btr.units.some(unit => unit.model === savedUnit.model)) {
+                        resultsTables.btr.select(savedUnit.model);
                     }
                 } else if (savedUnit.productLine === "CF") {
                     cfCoilMaterialSelect.value = savedUnit.coilMaterial ?? "SS";
@@ -3414,8 +3018,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     cfTubeFilterSelect.value = savedUnit.tubeFilter ?? "";
                     updateBtrSelectionVisibility();
                     findCfUnits();
-                    if (cfMatchingUnits.some(unit => unit.key === savedUnit.key)) {
-                        selectCfUnit(savedUnit.key);
+                    if (resultsTables.cf.units.some(unit => unit.key === savedUnit.key)) {
+                        resultsTables.cf.select(savedUnit.key);
                     }
                 } else if (savedUnit.productLine === "DT") {
                     dtRefrigerantSelect.value = savedUnit.refrigerant ?? "R717";
@@ -3433,8 +3037,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     dtTubeFilterSelect.value = savedUnit.tubeFilter ?? "";
                     updateBtrSelectionVisibility();
                     findDtUnits();
-                    if (dtMatchingUnits.some(unit => unit.key === savedUnit.key)) {
-                        selectDtUnit(savedUnit.key);
+                    if (resultsTables.dt.units.some(unit => unit.key === savedUnit.key)) {
+                        resultsTables.dt.select(savedUnit.key);
                     }
                 } else if (savedUnit.productLine === "FL") {
                     flCoilMaterialSelect.value = savedUnit.coilMaterial ?? "SS";
@@ -3448,8 +3052,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     flTubeFilterSelect.value = savedUnit.tubeFilter ?? "";
                     updateBtrSelectionVisibility();
                     findFlUnits();
-                    if (flMatchingUnits.some(unit => unit.key === savedUnit.key)) {
-                        selectFlUnit(savedUnit.key);
+                    if (resultsTables.fl.units.some(unit => unit.key === savedUnit.key)) {
+                        resultsTables.fl.select(savedUnit.key);
                     }
                 } else {
                     stcCoilMaterialSelect.value = savedUnit.coilMaterial ?? "SS";
@@ -3463,8 +3067,8 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
                     stcFpiFilterSelect.value = savedUnit.fpiFilter ?? "";
                     updateBtrSelectionVisibility();
                     findStcUnits();
-                    if (stcMatchingUnits.some(unit => unit.model === savedUnit.model)) {
-                        selectStcUnit(savedUnit.model);
+                    if (resultsTables.stc.units.some(unit => unit.model === savedUnit.model)) {
+                        resultsTables.stc.select(savedUnit.model);
                     }
                 }
             } else {
