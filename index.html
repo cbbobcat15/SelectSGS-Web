@@ -1665,7 +1665,7 @@ function renderUnitDetails(unitNumber) {
     const modelLabel = document.createElement("span");
     modelLabel.textContent = "Model";
     const modelValue = document.createElement("strong");
-    modelValue.textContent = isBtr ? getBtrAirUnitModelNumber(unit) : unit.model ?? "—";
+    modelValue.textContent = isBtr ? getBtrAirUnitModelNumber(unit) : getCondenserModelNumber(unit) ?? "—";
     model.append(modelLabel, modelValue);
 
     const columns = document.createElement("div");
@@ -2016,6 +2016,17 @@ function addEngineeringDetails(unit) {
         heaviestSectionWeightLb: unit.heaviestSectionWeightLb ?? details.heaviestSectionWeightLb,
         operatingWeightLb: unit.operatingWeightLb ?? details.operatingWeightLb * cellCount
     };
+}
+
+// Evaporative condensers (IEC, DTC) end their model number with the number of cells. Catalogue DTC models already end in a
+// single-cell "1", which is replaced by the cell count; IEC models get the count appended.
+function getCondenserModelNumber(unit) {
+    const model = unit.model;
+    if (typeof model !== "string") return model;
+    const cells = getUnitCellCount(unit);
+    if (/^DTC-/.test(model)) return model.replace(/\d+$/, "") + cells;
+    if (/^IEC-/.test(model)) return model + cells;
+    return model;
 }
 
 function getUnitProductFamily(unit) {
@@ -2948,7 +2959,7 @@ exportQuoteButton.addEventListener("click", async () => {
                             ? getDtBaseModelNumber(unit)
                             : isCfFamily(unit)
                             ? getCfBaseModelNumber(unit)
-                            : unit.model,
+                            : getCondenserModelNumber(unit),
                 baseNetPrice: (productPricing?.basePrice ?? (Number(unit.price) || 0)) * costMultiplier,
                 cellCount: getUnitCellCount(unit),
                 options: [
