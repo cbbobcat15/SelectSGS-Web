@@ -177,10 +177,10 @@ function getDtBaseModelNumber(unit) {
     return `${series}${unit.tube === "C" ? "C" : "D"}${materialCode}${unit.fans}-${digits}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${reheat}${coating}`;
 }
 
-// DT/DTX, CF and FL evaporators are ordered as right hand (-RH) and left hand (-LH) units. The RH and LH counts always
-// add up to the number of evaporators; RH is the default.
+// DT/DTX, PC/PF/PH, CF and FL evaporators are ordered as right hand (-RH) and left hand (-LH) units. The RH and LH counts
+// always add up to the number of evaporators; RH is the default.
 function getHandCounts(unit) {
-    if (!isDtUnit(unit) && !isCfFamily(unit)) return null;
+    if (!isDtUnit(unit) && !isCfFamily(unit) && !isPcdUnit(unit)) return null;
     const total = Math.max(1, Math.floor(Number(unit.numberOfEvaporators)) || 1);
     const lh = Math.min(total, Math.max(0, Math.floor(Number(unit.lhCount)) || 0));
     return { total, rh: total - lh, lh };
@@ -229,7 +229,7 @@ function getPcdBaseModelNumber(unit) {
 
 function getEvaporatorModelNumber(unit) {
     return isPcdUnit(unit)
-        ? getPcdBaseModelNumber(unit)
+        ? getHandModelNumberText(unit, getPcdBaseModelNumber(unit))
         : isDtUnit(unit)
         ? getDtModelNumber(unit)
         : isCfFamily(unit)
@@ -473,8 +473,7 @@ function renderUnitDetails(unitNumber) {
         details.append(columns, model);
     } else if (isPcd) {
         model.querySelector("span").textContent = "Model Number";
-        modelValue.textContent = getPcdBaseModelNumber(unit);
-        details.append(columns, model);
+        details.append(columns, createHandRows(unit, getHandCounts(unit), getPcdBaseModelNumber(unit)));
     } else if (isStc || isCf || isDt) {
         model.querySelector("span").textContent = "Model Number";
         const handCounts = getHandCounts(unit);
@@ -2777,7 +2776,8 @@ optionsPanel.addEventListener("change", event => {
             const handModelBoxes = document.querySelectorAll("#unit-details-list .hand-count-editor strong[data-hand]");
             if (handModelBoxes.length) {
                 // Both the RH and LH model numbers follow the selected options.
-                const baseModel = isDtUnit(activeUnit) ? getDtBaseModelNumber(activeUnit) : getCfBaseModelNumber(activeUnit);
+                const baseModel = isDtUnit(activeUnit) ? getDtBaseModelNumber(activeUnit)
+                    : isPcdUnit(activeUnit) ? getPcdBaseModelNumber(activeUnit) : getCfBaseModelNumber(activeUnit);
                 for (const box of handModelBoxes) {
                     box.textContent = baseModel === "Unavailable" ? baseModel : `${baseModel}-${box.dataset.hand}`;
                 }
