@@ -76,3 +76,11 @@ test("a full coverage pan switches heat tape to the full coverage variant", () =
     assert.ok(!ids("FCPan_SS_HGP_HGS_HTP_HTS").includes("65:StdPan_HeatTape_115"));
     assert.ok(ids("FCPan_SS_HGP_HGS_HTP_HTS").includes("67:FCPan_HeatTape_115"));
 });
+
+test("model number follows the PC/PF/PH naming format", () => {
+    const { getModelNumber } = load().selectSgsPcd;
+    const unit = { priceModel: "PCDA4-4064", refrigerant: "R717", fanRpm: 1750, fanHp: 3, refrigerantFeed: "RB", defrostType: "HGS", reheatCoil: "" };
+    assert.equal(getModelNumber(unit, null), "PCDA4H-406-4-3-RBA-HGS");
+    assert.equal(getModelNumber({ ...unit, priceModel: "PCDA4-40104", fanHp: 1.5 }, null), "PCDA4H-4010-4-1.5-RBA-HGS");
+    assert.equal(getModelNumber({ ...unit, defrostType: "ED" }, "StdPan_SS_IA_IHGC_IED"), "PCDA4H-406-4-3-RBA-IED");
+});

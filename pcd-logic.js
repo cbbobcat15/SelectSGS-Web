@@ -120,17 +120,22 @@
         return options.sort((a, b) => a.seq - b.seq);
     }
 
-    // PC/PF/PH model number: <price model>-<fan HP><fan speed letter>-<feed><refrigerant>-<defrost>[-<reheat>], e.g.
-    // PCDA3-4586-1.5L-RBA-HGS. A, HGC and ED become IA, IHGC and IED when the selected drain pan has an insulated cover.
+    // PC/PF/PH model number: <family><tube><material><fans><speed letter>-<face area><rows>-<FPI>-<fan HP>-<feed><refrigerant>-<defrost>
+    // [-<reheat>], e.g. PCDA4H-406-4-3-RBA-HGS (face area 40, 6 rows deep, 4 FPI). A, HGC and ED become IA, IHGC and IED when the
+    // selected drain pan has an insulated cover.
     function getModelNumber(unit, panCode) {
         const refrigerantCode = refrigerantCodes[unit.refrigerant ?? "R717"];
         const speedLetter = { 870: "S", 1160: "L", 1750: "H" }[unit.fanRpm];
-        if (!unit.priceModel || !refrigerantCode || !speedLetter || !unit.refrigerantFeed || !unit.defrostType) return "Unavailable";
+        const [prefix, suffix] = String(unit.priceModel ?? "").split("-");
+        if (!prefix || !suffix || !refrigerantCode || !speedLetter || !unit.refrigerantFeed || !unit.defrostType) return "Unavailable";
         const insulated = Boolean(panCode) && !panCode.includes("NoCover");
         const defrostCode = { A: insulated ? "IA" : "A", HGC: insulated ? "IHGC" : "HGC", ED: insulated ? "IED" : "ED" }[unit.defrostType] ??
             unit.defrostType;
         const reheat = unit.reheatCoil ? `-${unit.reheatCoil}` : "";
-        return `${unit.priceModel}-${unit.fanHp}${speedLetter}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${reheat}`;
+        // The price model ends in <face area><rows deep><FPI>; the model number shows the FPI as its own segment.
+        const faceAndRows = suffix.slice(0, -1);
+        const fpi = suffix.slice(-1);
+        return `${prefix}${speedLetter}-${faceAndRows}-${fpi}-${unit.fanHp}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${reheat}`;
     }
 
     window.selectSgsPcd = {
