@@ -1,0 +1,8 @@
+{
+  "name": "selectsgs-web",
+  "private": true,
+  "description": "SelectSGS Web - static selection and quoting tool. There is nothing to build or install; npm is only used to run the tests.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
