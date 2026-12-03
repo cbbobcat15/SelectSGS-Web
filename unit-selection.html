@@ -444,6 +444,7 @@
         <option value="CF">CF Evaporator</option>
         <option value="FL">FL Evaporator</option>
         <option value="DT">DT/DTX Evaporator</option>
+        <option value="PCD">PC/PF/PH Evaporator</option>
     </select>
 
     <div id="condenser-inputs">
@@ -721,6 +722,72 @@
                     <select id="dt-reheat-coil">
                         <option value="">None</option>
                         <option value="HGR">HGR-Hot Gas Reheat</option>
+                    </select>
+                </section>
+
+                <section id="pcd-selection-fields" aria-labelledby="pcd-selection-heading" hidden>
+                    <h2 id="pcd-selection-heading">PC/PF/PH Selection</h2>
+
+                    <label for="pcd-arrangement">Arrangement</label>
+                    <select id="pcd-arrangement" required>
+                        <option value="PC" selected>PC-Product Cooler</option>
+                        <option value="PF">PF-Down Blast (45 Deg)</option>
+                        <option value="PH">PH-Penthouse Arrangement</option>
+                    </select>
+
+                    <label for="pcd-refrigerant">Refrigerant</label>
+                    <select id="pcd-refrigerant" required>
+                        <option value="R717" selected>R717</option>
+                        <option value="R22">R22</option>
+                        <option value="R404A">R404A</option>
+                        <option value="R507">R507</option>
+                    </select>
+
+                    <label for="pcd-coil-material">Coil Material</label>
+                    <select id="pcd-coil-material" required>
+                        <option value="" selected disabled>Select coil material</option>
+                        <option value="SS">SS</option>
+                        <option value="AL">AL</option>
+                        <option value="CU" data-pcd-not-refrigerants="R717">CU</option>
+                        <option value="HDG">Steel HDG</option>
+                    </select>
+
+                    <label for="pcd-defrost-type">Defrost Type</label>
+                    <select id="pcd-defrost-type" required>
+                        <option value="" selected disabled>Select defrost type</option>
+                        <option value="A">A-Air Defrost</option>
+                        <option value="HGC">HGC-Hot Gas Coil Only</option>
+                        <option value="HGS">HGS-Hot Gas Unit, Waffle Pan (Series)</option>
+                        <option value="HGP">HGP-Hot Gas Unit, Waffle Pan (Parallel)</option>
+                        <option value="HTS">HTS-Hot Gas Unit, Tube Pan (Series)</option>
+                        <option value="HTP">HTP-Hot Gas Unit, Tube Pan (Parallel)</option>
+                        <option value="WD">WD-Water Defrost</option>
+                        <option value="ED">ED-Electric Defrost Coil Only</option>
+                        <option value="EDL">EDL-Electric Defrost Coil and Drain Pan</option>
+                    </select>
+
+                    <label for="pcd-refrigerant-feed">Refrigerant Feed</label>
+                    <select id="pcd-refrigerant-feed" required>
+                        <option value="" selected disabled>Select refrigerant feed</option>
+                        <option value="RB">RB-Recirc Bottom</option>
+                        <option value="RT">RT-Recirc Top</option>
+                        <option value="FL">FL-Flooded</option>
+                        <option value="DX">DX</option>
+                    </select>
+
+                    <label for="pcd-reheat-coil">Reheat</label>
+                    <select id="pcd-reheat-coil">
+                        <option value="">None</option>
+                        <option value="ERH">ERH-Electric Reheat</option>
+                        <option value="HGR">HGR-Hot Gas Reheat</option>
+                        <option value="HBR">HBR-Hot Brine or Water Reheat</option>
+                    </select>
+
+                    <label for="pcd-esp">ESP</label>
+                    <select id="pcd-esp" required>
+                        <option value="0" selected>0"</option>
+                        <option value="0.25">0.25"</option>
+                        <option value="0.5">0.5"</option>
                     </select>
                 </section>
             </div>
@@ -1018,6 +1085,83 @@
         <p id="dt-results-status" role="status">Click Find Units to search matching coils.</p>
     </section>
 
+    <section id="pcd-results-panel" class="btr-results-panel" aria-labelledby="pcd-results-heading" hidden>
+        <div class="btr-results-heading-row">
+            <h2 id="pcd-results-heading">4. Select Unit</h2>
+            <h3>Filters</h3>
+        </div>
+        <div class="btr-results-toolbar">
+            <button id="pcd-find-units" type="button">Find Units</button>
+            <div class="btr-result-filters">
+                <div class="btr-result-filter">
+                    <label for="pcd-capacity-under">Cap % Under</label>
+                    <input id="pcd-capacity-under" type="number" min="-100" max="0" step="any" value="-15" required>
+                </div>
+                <div class="btr-result-filter">
+                    <label for="pcd-capacity-over">Cap % Over</label>
+                    <input id="pcd-capacity-over" type="number" min="0" step="any" value="15" required>
+                </div>
+                <div class="btr-result-filter">
+                    <label for="pcd-fpi-filter">FPI</label>
+                    <select id="pcd-fpi-filter">
+                        <option value="" selected>All</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="6">6</option>
+                    </select>
+                </div>
+                <div class="btr-result-filter">
+                    <label for="pcd-rows-filter">Rows Deep</label>
+                    <select id="pcd-rows-filter">
+                        <option value="" selected>All</option>
+                        <option value="6">6</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+                <div class="btr-result-filter">
+                    <label for="pcd-tube-filter">Tube Diameter</label>
+                    <select id="pcd-tube-filter">
+                        <option value="" selected>All</option>
+                        <option value="C">5/8"</option>
+                        <option value="D">3/4"</option>
+                        <option value="E">1"</option>
+                    </select>
+                </div>
+                <div class="btr-result-filter">
+                    <label for="pcd-rpm-filter">Fan Speed</label>
+                    <select id="pcd-rpm-filter">
+                        <option value="" selected>All</option>
+                        <option value="870">870 RPM</option>
+                        <option value="1160">1160 RPM</option>
+                        <option value="1750">1750 RPM</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="btr-results-table-wrapper">
+            <table class="btr-results-table">
+                <thead>
+                    <tr id="pcd-results-header">
+                        <th scope="col" data-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="model">Model</button></th>
+                        <th scope="col" data-sort="rowsDeep" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="rowsDeep">Rows</button></th>
+                        <th scope="col" data-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-sort="fanHpTotal" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanHpTotal">Fan HP</button></th>
+                        <th scope="col" data-sort="fanRpm" aria-sort="none"><button type="button" class="stc-sort-button" data-sort-button="fanRpm">Fan RPM</button></th>
+                        <th scope="col" data-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-sort-button="listPrice">List Price</button></th>
+                    </tr>
+                </thead>
+                <tbody id="pcd-results-rows"></tbody>
+            </table>
+        </div>
+        <p id="pcd-results-status" role="status">Click Find Units to search matching coils.</p>
+    </section>
+
     <div id="unit-selection-actions" class="action-bar">
         <button id="find-unit" type="button">Find Unit</button>
         <button id="add-to-quote" type="button" disabled>Add to Quote</button>
@@ -1027,6 +1171,11 @@
         Enter design conditions and click Find Unit.
     </div>
 </div>
+
+<span id="pcd-data-sources" hidden
+    data-pc-ratings="pcd-ratings-pc.js?v=039422ec73" data-pc-pricing="pcd-pricing-pc.js?v=3268c6af30"
+    data-pf-ratings="pcd-ratings-pf.js?v=f338507f94" data-pf-pricing="pcd-pricing-pf.js?v=f61e43b62f"
+    data-ph-ratings="pcd-ratings-ph.js?v=8ffc5b1a1e" data-ph-pricing="pcd-pricing-ph.js?v=7f1e7be6a6"></span>
 
 <script src="dtc-units.js?v=81af94bfe1"></script>
 <script src="iec-engineering-data.js?v=5e456395d5"></script>
@@ -1041,7 +1190,10 @@
 <script src="fl-product-pricing.js?v=16cf14ba86"></script>
 <script src="dt-ratings.js?v=6fc8cc2ef7"></script>
 <script src="dt-product-pricing.js?v=c8179417c7"></script>
-<script src="unit-selection.js?v=267f4b275d"></script>
+<script src="pcd-capacity-factors.js?v=f4df4e74ca"></script>
+<script src="pcd-logic.js?v=ad7a4b4346"></script>
+<script src="pcd-search.js?v=1ae5257ddd"></script>
+<script src="unit-selection.js?v=179df5b477"></script>
 <script src="unit-selection-start.js?v=98709610d6"></script>
 
 </body>

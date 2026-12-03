@@ -49,6 +49,8 @@ def main():
             if not (ROOT / name).is_file():
                 raise SystemExit(f"{name} is referenced by a page but does not exist")
             return f'{match.group(1)}{name}?v={digest(name)}"'
+        # Scripts loaded on demand are named in data-* attributes (e.g. the PC/PF/PH rating files) and stamped the same way.
+        text = re.sub(r'(data-[a-z-]+=")([A-Za-z0-9._-]+\.js)(?:\?v=[^"]*)?"', script, text)
         return re.sub(r'(<script src=")([A-Za-z0-9._-]+\.js)(?:\?v=[^"]*)?"', script, text)
 
     for page in PAGES:
