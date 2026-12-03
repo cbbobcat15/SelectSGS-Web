@@ -1688,7 +1688,7 @@ const evaporatorFeedDescriptions = {
 };
 
 function isEvaporatorUnit(unit) {
-    return ["BTR", "STC", "CF", "FL"].includes(unit.productLine) || isDtUnit(unit);
+    return ["BTR", "STC", "CF", "FL"].includes(unit.productLine) || isDtUnit(unit) || isPcdUnit(unit);
 }
 
 // Values for the Evaporator Specification Sheet. Anything the bundled data does not
@@ -1702,6 +1702,7 @@ function buildEvaporatorSpec(unit) {
     const isStc = unit.productLine === "STC";
     const isDt = isDtUnit(unit);
     const isCf = isCfFamily(unit);
+    const isPcd = isPcdUnit(unit);
     const evaporators = Number(unit.numberOfEvaporators);
     const tonsPerUnit = Number(unit.roomLoad) / evaporators;
     const ratedCapacity = Number(unit.coilCapacity);
@@ -1736,13 +1737,14 @@ function buildEvaporatorSpec(unit) {
     const rows = isBtr ? Number(unit.model?.slice(-1)) : unit.rowsDeep;
     const weight = isBtr ? physical?.shippingWeightsLb?.[unit.coilMaterial]
         : isStc ? unit.shippingWeightLb
-        : isDt ? unit.coilWeightLb
+        : isDt || isPcd ? unit.coilWeightLb
         : unit.coilMaterial === "HDG" ? unit.steelWeightLb : unit.aluminumWeightLb;
-    const fanDiameter = isBtr ? btrFan?.diameterIn : isStc ? unit.fanDiameterIn : isDt ? 22 : undefined;
-    const motorRpm = isBtr ? btrFan?.speedRpm : isStc ? unit.motorRpm : isDt ? 1140 : undefined;
-    const tube = isDt ? (unit.tube === "C" ? "5/8" : "3/4")
+    const fanDiameter = isBtr ? btrFan?.diameterIn : isStc || isPcd ? unit.fanDiameterIn : isDt ? 22 : undefined;
+    const motorRpm = isBtr ? btrFan?.speedRpm : isStc ? unit.motorRpm : isPcd ? unit.fanRpm : isDt ? 1140 : undefined;
+    const tube = isPcd ? ({ C: "5/8", D: "3/4", E: "1" }[unit.tube] ?? NA)
+        : isDt ? (unit.tube === "C" ? "5/8" : "3/4")
         : isCf ? (unit.tube === "E" ? "1" : "3/4") : "3/4";
-    const unitType = isDt ? (unit.series === "DTX" ? "DTX" : "DT") : unit.productLine;
+    const unitType = isPcd ? unit.arrangement : isDt ? (unit.series === "DTX" ? "DTX" : "DT") : unit.productLine;
     const roomTemperature = Number(unit.roomTemperature);
     const ratedBtuhPerUnit = ratedCapacity * targetTd;
 
@@ -1794,6 +1796,7 @@ function buildEvaporatorSpec(unit) {
         coil: {
             model: isDtUnit(unit) ? getDtBaseModelNumber(unit)
                 : isCfFamily(unit) ? getCfBaseModelNumber(unit)
+                    : isPcd ? getPcdBaseModelNumber(unit)
                     : getEvaporatorModelNumber(unit),
             handArrangement: getHandCounts(unit)
                 ? `${getHandCounts(unit).lh} LH & ${getHandCounts(unit).rh} RH`
@@ -1830,12 +1833,6 @@ function buildEvaporatorSpec(unit) {
 }
 
 exportQuoteButton.addEventListener("click", async () => {
-    // The Excel quote template has no sheets for PC/PF/PH evaporators yet, so a quote that holds one cannot be exported.
-    if (Object.values(quotedUnits).some(isPcdUnit)) {
-        formError.textContent = "Excel export is not available for PC/PF/PH evaporators yet. Remove the PC/PF/PH lines to export the other units.";
-        formError.hidden = false;
-        return;
-    }
     try {
         const units = unitRows.flatMap(row => {
             const unit = quotedUnits[row.dataset.unitRow];
@@ -1861,6 +1858,8 @@ exportQuoteButton.addEventListener("click", async () => {
                         ? getStcModelNumber(unit)
                         : isDtUnit(unit)
                             ? getDtBaseModelNumber(unit)
+                            : isPcdUnit(unit)
+                            ? getPcdBaseModelNumber(unit)
                             : isCfFamily(unit)
                             ? getCfBaseModelNumber(unit)
                             : getCondenserModelNumber(unit),
