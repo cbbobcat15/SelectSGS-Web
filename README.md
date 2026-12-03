@@ -49,3 +49,10 @@ Use **Add to project Tree** on the Project Information page to save the current 
 ### Automatic project saving
 
 Projects save automatically. Once all required project fields are filled in, the project is added to the project tree on its own, and every later change (project fields, locations and tags, quoted units and options, cost multiplier) is saved to it without clicking a button. The "Save changes to project Tree" button remains as an optional manual save. Deleting the active project starts a blank project.
+
+## Development
+
+- **Tests:** `npm test` runs the calculation, data and page-safety tests in `tests/` (no install needed; Node 22). They also run on every pull request through `.github/workflows/test.yml`.
+- **Code layout:** each page's logic lives in a script next to it (`index.js`, `unit-selection.js`, `login.js`), not inline, so a strict Content-Security-Policy (no inline scripts) can be applied. Calculations that don't touch the page (`moisture-removal.js`, `evaporation-rate.js`, `fan-performance.js`) and the shared results table (`results-table.js`) are plain scripts that the tests load directly. The CF and FL evaporators share one search function (`findCfFamilyUnits` in `unit-selection.js`).
+- **Script versions:** after changing any script, run `python3 tools/stamp-versions.py` to update the `?v=` cache-busting values in the pages; the workflow fails if they are out of date.
+- **Security headers:** each page carries a Content-Security-Policy meta tag. `_headers` holds the same policy plus the other headers for hosts that support it (Cloudflare Pages, Netlify); GitHub Pages ignores that file. Moving to a host that applies `_headers` also enables `frame-ancestors` and `X-Frame-Options`, which a meta tag cannot set.
