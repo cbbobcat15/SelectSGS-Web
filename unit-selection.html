@@ -765,13 +765,16 @@
         <div class="btr-results-table-wrapper">
             <table class="btr-results-table">
                 <thead>
-                    <tr>
-                        <th scope="col">Model</th>
-                        <th scope="col">Coil Cap<br>BTUH/TD</th>
-                        <th scope="col">Cap % Diff</th>
-                        <th scope="col">Face Vel<br>(FPM)</th>
-                        <th scope="col">List Price</th>
-                        <th scope="col">Fan HP</th>
+                    <tr id="btr-results-header">
+                        <th scope="col" data-btr-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="model">Model</button></th>
+                        <th scope="col" data-btr-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="finsPerInch">FPI</button></th>
+                        <th scope="col" data-btr-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-btr-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
+                        <th scope="col" data-btr-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="capacityDifference">Cap % Diff</button></th>
+                        <th scope="col" data-btr-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
+                        <th scope="col" data-btr-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="airFlowCfm">CFM</button></th>
+                        <th scope="col" data-btr-sort="listPrice" aria-sort="ascending"><button type="button" class="stc-sort-button" data-btr-sort-button="listPrice">List Price</button></th>
+                        <th scope="col" data-btr-sort="fanHp" aria-sort="none"><button type="button" class="stc-sort-button" data-btr-sort-button="fanHp">Fan HP</button></th>
                     </tr>
                 </thead>
                 <tbody id="btr-results-rows"></tbody>
@@ -812,7 +815,8 @@
                 <thead>
                     <tr id="stc-results-header">
                         <th scope="col" data-stc-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="model">Model</button></th>
-                        <th scope="col" data-stc-sort="coilCapacity" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="coilCapacity">Coil Cap<br>BTUH/TD</button></th>
+                        <th scope="col" data-stc-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-stc-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
                         <th scope="col" data-stc-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="capacityDifference">Cap % Diff</button></th>
                         <th scope="col" data-stc-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
                         <th scope="col" data-stc-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-stc-sort-button="airFlowCfm">CFM</button></th>
@@ -867,7 +871,8 @@
                     <tr id="cf-results-header">
                         <th scope="col" data-cf-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="model">Model</button></th>
                         <th scope="col" data-cf-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-cf-sort="coilCapacity" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="coilCapacity">Coil Cap<br>BTUH/TD</button></th>
+                        <th scope="col" data-cf-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-cf-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
                         <th scope="col" data-cf-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="capacityDifference">Cap % Diff</button></th>
                         <th scope="col" data-cf-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
                         <th scope="col" data-cf-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-cf-sort-button="airFlowCfm">CFM</button></th>
@@ -921,7 +926,8 @@
                     <tr id="fl-results-header">
                         <th scope="col" data-fl-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="model">Model</button></th>
                         <th scope="col" data-fl-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-fl-sort="coilCapacity" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="coilCapacity">Coil Cap<br>BTUH/TD</button></th>
+                        <th scope="col" data-fl-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-fl-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
                         <th scope="col" data-fl-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="capacityDifference">Cap % Diff</button></th>
                         <th scope="col" data-fl-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
                         <th scope="col" data-fl-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-fl-sort-button="airFlowCfm">CFM</button></th>
@@ -993,7 +999,8 @@
                         <th scope="col" data-dt-sort="model" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="model">Model</button></th>
                         <th scope="col" data-dt-sort="rowsDeep" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="rowsDeep">Rows</button></th>
                         <th scope="col" data-dt-sort="finsPerInch" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="finsPerInch">FPI</button></th>
-                        <th scope="col" data-dt-sort="coilCapacity" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="coilCapacity">Coil Cap<br>BTUH/TD</button></th>
+                        <th scope="col" data-dt-sort="actualTr" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="actualTr">Actual TR<br>(Traditional)</button></th>
+                        <th scope="col" data-dt-sort="dtmTr" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="dtmTr">Actual TR<br>(DTM)</button></th>
                         <th scope="col" data-dt-sort="capacityDifference" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="capacityDifference">Cap % Diff</button></th>
                         <th scope="col" data-dt-sort="faceVelocity" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="faceVelocity">Face Vel<br>(FPM)</button></th>
                         <th scope="col" data-dt-sort="airFlowCfm" aria-sort="none"><button type="button" class="stc-sort-button" data-dt-sort-button="airFlowCfm">CFM</button></th>
@@ -1554,6 +1561,19 @@ function setProductLine(productLine) {
     if (activeProductLine !== "IEC") refrigerantSelect.value = "R717";
 }
 
+// Actual tons of refrigeration of a result row: traditional (rated BTUH/TD x target TD / 12,000) and DTM, which accounts for the
+// air temperature change across the coil: TR = (BTUH / (1 - BTUH / (2 x 60 x 0.24 x 0.083 x CFM x TD))) / 12,000.
+function getResultTonnage(coilCapacity, airFlowCfm) {
+    const targetTd = Number(targetTdInput.value);
+    const btuh = coilCapacity * targetTd;
+    const air = 2 * 60 * 0.24 * 0.083 * airFlowCfm * targetTd;
+    const ratio = btuh / air;
+    return {
+        actualTr: btuh / 12000,
+        dtmTr: Number.isFinite(ratio) && ratio < 1 ? btuh / (1 - ratio) / 12000 : null
+    };
+}
+
 function formatBtrNumber(value, maximumFractionDigits = 2) {
     return new Intl.NumberFormat(undefined, { maximumFractionDigits }).format(value);
 }
@@ -1663,26 +1683,69 @@ function findBtrUnits() {
             model: unit.model,
             ...(hasReheat ? { reheatCoil, reheatModel } : {}),
             coilCapacity,
+            ...getResultTonnage(coilCapacity, physicalUnit.cfm),
             capacityDifference,
             faceVelocity,
             airFlowCfm: physicalUnit.cfm,
+            finsPerInch: 4,
             listPrice,
             fanHp: getBtrFanMotorHp(unit.fans)
         }];
     });
 
     btrMatchingUnits = matches;
+    renderBtrResultsRows();
+    if (missingPricing.length) {
+        btrResultsStatus.textContent = `Pricing is unavailable for ${missingPricing.join(", ")}. Refresh the pricing data and try again.`;
+        console.error("BTR list pricing is unavailable.", missingPricing);
+    } else {
+        btrResultsStatus.textContent = matches.length
+            ? `${matches.length} matching coil${matches.length === 1 ? "" : "s"} found.${hasUnsupportedReheatModels ? " HGR is unavailable for 8-row coils because 10-row pricing and specifications are not available." : ""}`
+            : `No coils match the selected capacity range.${hasUnsupportedReheatModels ? " HGR is unavailable for 8-row coils because 10-row pricing and specifications are not available." : ""}`;
+    }
+}
+
+let btrSortKey = "listPrice";
+let btrSortDirection = "asc";
+
+function getBtrSortValue(unit, key) {
+    if (key === "model") return unit.model;
+    const value = unit[key];
+    return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
+}
+
+function renderBtrResultsRows() {
+    const direction = btrSortDirection === "asc" ? 1 : -1;
+    const sortedUnits = [...btrMatchingUnits].sort((first, second) => {
+        const firstValue = getBtrSortValue(first, btrSortKey);
+        const secondValue = getBtrSortValue(second, btrSortKey);
+        if (firstValue === null && secondValue === null) return 0;
+        if (firstValue === null) return 1;
+        if (secondValue === null) return -1;
+        const comparison = typeof firstValue === "string"
+            ? firstValue.localeCompare(secondValue, undefined, { numeric: true })
+            : firstValue - secondValue;
+        return comparison * direction || first.model.localeCompare(second.model, undefined, { numeric: true });
+    });
+    for (const header of document.querySelectorAll("#btr-results-header th")) {
+        header.setAttribute("aria-sort", header.dataset.btrSort !== btrSortKey
+            ? "none"
+            : btrSortDirection === "asc" ? "ascending" : "descending");
+    }
     btrResultsRows.replaceChildren();
-    for (const unit of matches) {
+    for (const unit of sortedUnits) {
         const row = document.createElement("tr");
         row.dataset.unitModel = unit.model;
         row.tabIndex = 0;
-        row.setAttribute("aria-selected", "false");
+        row.setAttribute("aria-selected", String(unit.model === selectedBtrUnitModel));
         const values = [
             `${unit.model}${unit.reheatCoil === "HGR" ? "/2" : ""}`,
-            formatBtrNumber(unit.coilCapacity, 0),
+            String(unit.finsPerInch),
+            unit.actualTr.toFixed(2),
+            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
+            formatBtrNumber(unit.airFlowCfm, 0),
             formatCurrency(unit.listPrice),
             `${formatBtrNumber(unit.fanHp)} HP`
         ];
@@ -1693,15 +1756,20 @@ function findBtrUnits() {
         }
         btrResultsRows.append(row);
     }
-    if (missingPricing.length) {
-        btrResultsStatus.textContent = `Pricing is unavailable for ${missingPricing.join(", ")}. Refresh the pricing data and try again.`;
-        console.error("BTR list pricing is unavailable.", missingPricing);
-    } else {
-        btrResultsStatus.textContent = matches.length
-            ? `${matches.length} matching coil${matches.length === 1 ? "" : "s"} found.${hasUnsupportedReheatModels ? " HGR is unavailable for 8-row coils because 10-row pricing and specifications are not available." : ""}`
-            : `No coils match the selected capacity range.${hasUnsupportedReheatModels ? " HGR is unavailable for 8-row coils because 10-row pricing and specifications are not available." : ""}`;
-    }
 }
+
+document.getElementById("btr-results-header").addEventListener("click", event => {
+    const button = event.target.closest("[data-btr-sort-button]");
+    if (!button) return;
+    const key = button.dataset.btrSortButton;
+    if (key === btrSortKey) {
+        btrSortDirection = btrSortDirection === "asc" ? "desc" : "asc";
+    } else {
+        btrSortKey = key;
+        btrSortDirection = "asc";
+    }
+    renderBtrResultsRows();
+});
 
 function selectBtrUnit(model) {
     if (!btrMatchingUnits.some(unit => unit.model === model)) return;
@@ -1846,6 +1914,7 @@ function findStcUnits() {
             pricingModel,
             listPrice,
             coilCapacity,
+            ...getResultTonnage(coilCapacity, unit.airFlowCfm),
             catalogCoilCapacity,
             capacityCorrectionFactor,
             appliedCapacityCorrections,
@@ -1910,7 +1979,8 @@ function renderStcResultsRows() {
         row.setAttribute("aria-selected", String(unit.model === selectedStcUnitModel));
         const values = [
             unit.model,
-            formatBtrNumber(unit.coilCapacity, 0),
+            unit.actualTr.toFixed(2),
+            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
             Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
@@ -2122,6 +2192,7 @@ function findCfUnits() {
             pricingModel,
             listPrice,
             coilCapacity,
+            ...getResultTonnage(coilCapacity, unit.airFlowCfm),
             capacityCorrectionFactor,
             appliedCapacityCorrections,
             capacityDifference,
@@ -2183,7 +2254,8 @@ function renderCfResultsRows() {
         const values = [
             unit.model,
             unit.finsPerInch,
-            formatBtrNumber(unit.coilCapacity, 0),
+            unit.actualTr.toFixed(2),
+            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
             Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
@@ -2381,6 +2453,7 @@ function findFlUnits() {
             pricingModel,
             listPrice,
             coilCapacity,
+            ...getResultTonnage(coilCapacity, unit.airFlowCfm),
             capacityCorrectionFactor,
             appliedCapacityCorrections,
             capacityDifference,
@@ -2442,7 +2515,8 @@ function renderFlResultsRows() {
         const values = [
             unit.model,
             unit.finsPerInch,
-            formatBtrNumber(unit.coilCapacity, 0),
+            unit.actualTr.toFixed(2),
+            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
             Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",
@@ -2644,6 +2718,7 @@ function findDtUnits() {
         return [{
             ...unit,
             model: `${unit.series}-${unit.model}`,
+            displayModel: `${unit.series}${unit.tube}${dtCoilMaterialCodes[coilMaterial]}${unit.model}`,
             key: `${unit.series}|${unit.model}|${unit.tube}`,
             ...(hasReheat ? {
                 reheatCoil: "HGR",
@@ -2660,6 +2735,7 @@ function findDtUnits() {
             pricingModel,
             listPrice,
             coilCapacity,
+            ...getResultTonnage(coilCapacity, physicalUnit.airFlowCfm),
             capacityCorrectionFactor: lowSuctionFactor,
             appliedCapacityCorrections,
             capacityDifference,
@@ -2690,7 +2766,7 @@ let dtSortKey = "listPrice";
 let dtSortDirection = "asc";
 
 function getDtSortValue(unit, key) {
-    if (key === "model") return unit.model;
+    if (key === "model") return unit.displayModel;
     const value = unit[key];
     return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
 }
@@ -2720,10 +2796,11 @@ function renderDtResultsRows() {
         row.tabIndex = 0;
         row.setAttribute("aria-selected", String(unit.key === selectedDtUnitKey));
         const values = [
-            unit.model,
+            unit.displayModel,
             unit.reheatCoil === "HGR" ? `${unit.rowsDeep}+2` : unit.rowsDeep,
             unit.finsPerInch,
-            formatBtrNumber(unit.coilCapacity, 0),
+            unit.actualTr.toFixed(2),
+            Number.isFinite(unit.dtmTr) ? unit.dtmTr.toFixed(2) : "N/A",
             `${unit.capacityDifference > 0 ? "+" : ""}${unit.capacityDifference.toFixed(1)}%`,
             formatBtrNumber(unit.faceVelocity, 0),
             Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm.toLocaleString() : "N/A",

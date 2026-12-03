@@ -665,6 +665,10 @@
             box-sizing: border-box;
         }
 
+        .unit-details dd em {
+            white-space: nowrap;
+        }
+
         .unit-specifications {
             display: grid;
             gap: 8px;
@@ -1253,9 +1257,10 @@
 <script src="cf-fan-data.js?v=20261201-1200"></script>
 <script src="fl-fan-data.js?v=20261201-1200"></script>
 <script src="fan-performance.js?v=20261201-1200"></script>
+<script src="moisture-removal.js?v=20261203-1200"></script>
 <script src="fl-product-pricing.js?v=20261124-1910"></script>
 <script src="dt-product-pricing.js?v=20261124-2000"></script>
-<script src="quote-export.js?v=20261201-1200"></script>
+<script src="quote-export.js?v=20261203-1200"></script>
 <script>
 const projectForm = document.getElementById("project-form");
 const projectFields = [...projectForm.elements].filter(element => element.name);
@@ -1553,6 +1558,7 @@ function renderUnitDetails(unitNumber) {
     const primaryFields = isBtr ? [
         ["Number of AHU", unit.numberOfEvaporators],
         ["Actual capacity", actualTr],
+        ["Moisture removal", createMoistureRemovalValue(unit)],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
@@ -1562,6 +1568,7 @@ function renderUnitDetails(unitNumber) {
     ] : isDt ? [
         ["Number of AHU", unit.numberOfEvaporators],
         ["Actual capacity", actualTr],
+        ["Moisture removal", createMoistureRemovalValue(unit)],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
@@ -1571,6 +1578,7 @@ function renderUnitDetails(unitNumber) {
     ] : isCf ? [
         ["Number of AHU", unit.numberOfEvaporators],
         ["Actual capacity", actualTr],
+        ["Moisture removal", createMoistureRemovalValue(unit)],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["Rated ESP", unit.esp == null ? undefined : `${unit.esp}"`],
@@ -1580,6 +1588,7 @@ function renderUnitDetails(unitNumber) {
     ] : isStc ? [
         ["Number of AHU", unit.numberOfEvaporators],
         ["Actual capacity", actualTr],
+        ["Moisture removal", createMoistureRemovalValue(unit)],
         ["Room temp", unit.roomTemperature == null ? undefined : `${unit.roomTemperature} °F`],
         ["Delta T", unit.targetTd == null ? undefined : `${unit.targetTd} °F`],
         ["ESP", `0"`],
@@ -1676,7 +1685,7 @@ function renderUnitDetails(unitNumber) {
             const term = document.createElement("dt");
             term.textContent = label;
             const description = document.createElement("dd");
-            description.textContent = value ?? "—";
+            if (value instanceof Node) description.append(value); else description.textContent = value ?? "—";
             group.append(term, description);
         }
         columns.append(group);
@@ -1735,6 +1744,29 @@ function getEffectiveFanHp(unit) {
 function hasLockedSecondOption(unit) {
     return ((unit.productLine === "BTR" || isDtUnit(unit)) && unit.reheatCoil === "HGR") ||
         (isCfFamily(unit) && Boolean(getMotorUpgrade(unit)));
+}
+
+// Moisture removed per air unit, from the Moisture Removal Calculator: room dry bulb at a fixed 75% RH, the unit's airflow and
+// its actual capacity (rated BTUH/TD x target TD).
+function getMoistureRemoval(unit) {
+    const physical = unit.productLine === "BTR" ? window.selectSgsBtrPhysicalSpecs?.[getBtrPhysicalModel(unit)] : undefined;
+    const airflowCfm = Number(unit.airFlowCfm ?? physical?.airFlowCfm);
+    return window.selectSgsMoistureRemoval?.calculate({
+        dryBulbF: unit.roomTemperature == null ? NaN : Number(unit.roomTemperature),
+        airflowCfm,
+        capacityBtuh: Number(unit.coilCapacity) * Number(unit.targetTd)
+    }) ?? null;
+}
+
+function createMoistureRemovalValue(unit) {
+    const result = getMoistureRemoval(unit);
+    if (!result) return undefined;
+    const value = document.createElement("span");
+    value.append(`${result.poundsPerHour.toFixed(1)} lb/hr `);
+    const humidity = document.createElement("em");
+    humidity.textContent = `(${result.relativeHumidityPercent}% RH)`;
+    value.append(humidity);
+    return value;
 }
 
 // External static pressure is user-definable for CF and FL; it defaults to the rated ESP of the selected rating.
@@ -2895,7 +2927,15 @@ function buildEvaporatorSpec(unit) {
                 } : {};
             })(),
             airFlow: orNA(airFlow),
-            faceVelocity: round(Number(faceVelocity), 0)
+            faceVelocity: round(Number(faceVelocity), 0),
+            // Moisture removed per air unit at the fixed entering relative humidity.
+            ...(() => {
+                const moisture = getMoistureRemoval(unit);
+                return moisture ? {
+                    moistureRemoval: round(moisture.poundsPerHour, 1),
+                    moistureRemovalHumidity: `(${moisture.relativeHumidityPercent}% RH)`
+                } : {};
+            })()
         },
         coil: {
             model: isDtUnit(unit) ? getDtBaseModelNumber(unit)
