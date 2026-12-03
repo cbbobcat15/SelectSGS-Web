@@ -1036,7 +1036,7 @@
             <label>Contact<input data-filter="contact" type="text" autocomplete="off"></label>
             <label>Quote #<input data-filter="quoteNumber" type="text" autocomplete="off"></label>
             <label>Prepared By<input data-filter="preparedBy" type="text" autocomplete="off"></label>
-            <label>Expected Close<input data-filter="expectedClose" type="text" autocomplete="off"></label>
+            <label>Date<input data-filter="date" type="text" autocomplete="off"></label>
             <label>Status<input data-filter="status" type="text" autocomplete="off" placeholder="Active / Archived"></label>
         </form>
         <p class="open-project-filter-note">Optional filters: all defined filter texts must be found</p>
@@ -3031,6 +3031,15 @@ function getUnitData() {
     }));
 }
 
+// Creation time: stored on new projects; older projects get it from their id, which starts with the creation time in base 36.
+function getProjectCreatedAt(project) {
+    if (project.createdAt && !Number.isNaN(Date.parse(project.createdAt))) return project.createdAt;
+    const fromId = parseInt(String(project.id ?? "").split("-")[0], 36);
+    return Number.isFinite(fromId) && fromId > 946684800000 && fromId < 4102444800000
+        ? new Date(fromId).toISOString()
+        : new Date().toISOString();
+}
+
 function getProjectSnapshot(id = activeProjectId) {
     return {
         id,
@@ -3039,6 +3048,7 @@ function getProjectSnapshot(id = activeProjectId) {
         quotedUnits: JSON.parse(JSON.stringify(quotedUnits)),
         costMultiplier,
         archived: projectTreeProjects.find(project => project.id === id)?.archived === true,
+        createdAt: getProjectCreatedAt(projectTreeProjects.find(project => project.id === id) ?? { id }),
         updatedAt: new Date().toISOString()
     };
 }
@@ -3250,7 +3260,7 @@ const openProjectColumns = [
     { key: "contact", label: "Contact" },
     { key: "quoteNumber", label: "Quote #" },
     { key: "preparedBy", label: "Prepared By" },
-    { key: "expectedClose", label: "Expected Close" },
+    { key: "date", label: "Date" },
     { key: "status", label: "Status" }
 ];
 let openProjectSort = { key: "lastWrite", direction: -1 };
@@ -3262,6 +3272,10 @@ function formatLastWrite(isoText) {
     if (Number.isNaN(date.getTime())) return "";
     const pad = number => String(number).padStart(2, "0");
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function formatCreatedDate(isoText) {
+    return formatLastWrite(isoText).slice(0, 10);
 }
 
 function getBrowsableProjects() {
@@ -3278,7 +3292,8 @@ function getBrowsableProjects() {
             contact: text(info.contact),
             quoteNumber: text(info.quoteNumber),
             preparedBy: text(info.preparedBy),
-            expectedClose: text(info.expectedClose),
+            date: formatCreatedDate(getProjectCreatedAt(project)),
+            createdTime: Date.parse(getProjectCreatedAt(project)),
             status: project.archived ? "Archived" : "Active"
         };
     });
@@ -3297,7 +3312,7 @@ function renderOpenProjectList() {
     const rows = getBrowsableProjects()
         .filter(row => filters.every(([key, text]) => String(row[key]).toLowerCase().includes(text)))
         .sort((a, b) => {
-            const sortKey = openProjectSort.key === "lastWrite" ? "lastWriteTime" : openProjectSort.key;
+            const sortKey = { lastWrite: "lastWriteTime", date: "createdTime" }[openProjectSort.key] ?? openProjectSort.key;
             const first = a[sortKey];
             const second = b[sortKey];
             const result = typeof first === "number" ? first - second : String(first).localeCompare(String(second), undefined, { numeric: true, sensitivity: "base" });
