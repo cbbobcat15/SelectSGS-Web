@@ -152,7 +152,15 @@
         return `${prefix}${speedLetter}-${faceAndRows}-${fpi}-${unit.fanHp}-${unit.refrigerantFeed}${refrigerantCode}-${defrostCode}${reheat}`;
     }
 
+    // Fan motor for a voltage, HP and RPM (its type depends only on the HP and RPM): { amps, description, wiring }.
+    function getMotor(arrangement, voltage, hp, rpm) {
+        return window.selectSgsEvapMotors?.find(arrangement, voltage, hp, rpm);
+    }
+
+    const fanType = "Axial Cast Aluminum";
+
     window.selectSgsPcd = {
+        getMotor, fanType,
         defrostTypes, refrigerantCodes, materialCodes, tubeLabels,
         getCapacityFactor, createAllowedIndex, getMinimumRoomTemperature, optionIsHidden,
         isPanOptionId, getPanSelection, getOptions, getModelNumber

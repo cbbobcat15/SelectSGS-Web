@@ -436,7 +436,6 @@ function renderUnitDetails(unitNumber) {
     ] : [
         ["Nominal box size", unit.nominalSize],
         ["Rated R717 capacity", `${unit.r717Tons?.toLocaleString(undefined, { maximumFractionDigits: 1 }) ?? "N/A"} Tons`],
-        ["Motor voltage", unit.motorVoltage],
         ["Fan motor", `${unit.fanMotor} HP`],
         ["Air flow", `${unit.airFlowCfm?.toLocaleString() ?? "N/A"} CFM`],
         ["Internal coil volume", `${unit.internalCoilVolume ?? "N/A"} ft³`],
@@ -1747,6 +1746,11 @@ function buildEvaporatorSpec(unit) {
     const unitType = isPcd ? unit.arrangement : isDt ? (unit.series === "DTX" ? "DTX" : "DT") : unit.productLine;
     const roomTemperature = Number(unit.roomTemperature);
     const ratedBtuhPerUnit = ratedCapacity * targetTd;
+    // Fan motor for the voltage chosen at selection (PC/PF/PH units carry their own motor data).
+    const motor = isPcd ? undefined
+        : isBtr || isDt ? window.selectSgsEvapMotors?.find(isBtr ? "BTR" : "DT", unit.motorVoltage, perFanHp, motorRpm)
+        : undefined;
+    const motorFlaPerFan = isPcd ? unit.motorFlaPerFan : motor?.amps;
 
     return {
         designConditions: {
@@ -1810,15 +1814,15 @@ function buildEvaporatorSpec(unit) {
             faceArea: round(Number(faceArea), 1),
             surfaceArea: orNA(isBtr ? physical?.totalSurfaceAreaSqFt : unit.surfaceAreaSqFt),
             volume: orNA(unit.coilVolumeFt3),
-            charge: NA,
+            charge: isPcd ? undefined : NA,
             weight: orNA(weight),
             fanDiameter: orNA(fanDiameter),
-            fanType: NA,
+            fanType: isPcd ? orNA(unit.fanType ?? window.selectSgsPcd?.fanType) : NA,
             fans: orNA(fanCount),
             fanHp: round(perFanHp, 3),
             motorHp: round(perFanHp, 3),
             motorRpm: orNA(motorRpm),
-            motorDescription: NA,
+            motorDescription: orNA(isPcd ? unit.motorDescription : motor?.description),
             width: round(dimensions?.[1], 1),
             length: round(dimensions?.[0], 1),
             height: round(dimensions?.[2], 1)
@@ -1826,9 +1830,14 @@ function buildEvaporatorSpec(unit) {
         defrost: {
             defrostType: evaporatorDefrostDescriptions[unit.defrostType] ?? orNA(unit.defrostType),
             feed: evaporatorFeedDescriptions[unit.refrigerantFeed] ?? orNA(unit.refrigerantFeed),
-            hand: NA
+            hand: isPcd && getHandCounts(unit) ? `${getHandCounts(unit).lh} LH & ${getHandCounts(unit).rh} RH` : NA
         },
-        electrical: { voltage: NA, flaPerFan: NA, flaTotal: NA, wiring: NA }
+        electrical: isPcd || motor ? {
+            voltage: orNA(unit.motorVoltage),
+            flaPerFan: orNA(motorFlaPerFan),
+            flaTotal: round(motorFlaPerFan * Number(fanCount), 2),
+            wiring: orNA(isPcd ? unit.motorWiring : motor?.wiring)
+        } : { voltage: NA, flaPerFan: NA, flaTotal: NA, wiring: NA }
     };
 }
 

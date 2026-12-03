@@ -35,7 +35,8 @@
     //   rowValues(unit)    the text of each cell, in column order
     //   sortValue(unit, key) optional override of defaultSortValue
     //   onSelect()         called after a unit is selected
-    function create({ rowsBody, header, statusElement, idField, rowValues, sortValue = defaultSortValue, onSelect = () => {} }) {
+    //   onChange()         called after the rows are rendered, a unit is selected or the table is cleared
+    function create({ rowsBody, header, statusElement, idField, rowValues, sortValue = defaultSortValue, onSelect = () => {}, onChange = () => {} }) {
         const datasetName = idField === "model" ? "unitModel" : "unitKey";
         const selector = idField === "model" ? "tr[data-unit-model]" : "tr[data-unit-key]";
         const getId = unit => unit[idField];
@@ -68,6 +69,7 @@
                     }
                     rowsBody.append(row);
                 }
+                onChange();
             },
 
             select(id) {
@@ -75,6 +77,7 @@
                 table.selectedKey = id;
                 for (const row of rowsBody.rows) row.setAttribute("aria-selected", String(row.dataset[datasetName] === id));
                 onSelect();
+                onChange();
             },
 
             clear(message) {
@@ -82,6 +85,7 @@
                 table.selectedKey = null;
                 rowsBody.replaceChildren();
                 if (message !== undefined) statusElement.textContent = message;
+                onChange();
             }
         };
 

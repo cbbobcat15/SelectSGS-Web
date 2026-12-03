@@ -466,10 +466,35 @@ const formatListPrice = value => value ? formatCurrency(value) : "N/A";
 const enableAddToQuote = () => {
     addToQuoteButton.disabled = !Number.isInteger(quoteUnitNumber) || quoteUnitNumber < 1 || quoteUnitNumber > 100;
 };
+
+// The motor voltage is chosen once a unit is selected, so only voltages with a motor for that unit are offered.
+const motorVoltageField = document.getElementById("motor-voltage-field");
+const motorVoltageSelect = document.getElementById("motor-voltage");
+let preferredMotorVoltage = null;
+function getSelectedMotorUnit() {
+    const tables = { BTR: resultsTables.btr, DT: resultsTables.dt, PCD: resultsTables.pcd };
+    const table = tables[activeProductLine];
+    const unit = table?.units.find(candidate => (activeProductLine === "BTR" ? candidate.model : candidate.key) === table.selectedKey);
+    if (!unit) return null;
+    return activeProductLine === "PCD"
+        ? { line: unit.arrangement, hp: unit.fanHp, rpm: unit.fanRpm }
+        : { line: activeProductLine, hp: unit.fanHp };
+}
+function syncMotorVoltage() {
+    const motorUnit = getSelectedMotorUnit();
+    const voltages = motorUnit ? window.selectSgsEvapMotors.availableVoltages(motorUnit.line, motorUnit.hp, motorUnit.rpm) : [];
+    motorVoltageField.hidden = !voltages.length;
+    const current = preferredMotorVoltage ?? motorVoltageSelect.value;
+    motorVoltageSelect.replaceChildren(...voltages.map(voltage => new Option(voltage, voltage)));
+    if (voltages.length) {
+        motorVoltageSelect.value = voltages.includes(current) ? current : voltages.includes("460/3/60") ? "460/3/60" : voltages[0];
+        preferredMotorVoltage = null;
+    }
+}
 const createResultsTable = (line, statusElement, idField, rowValues, sortValue) => window.selectSgsResultsTable.create({
     rowsBody: document.getElementById(`${line}-results-rows`),
     header: document.getElementById(`${line}-results-header`),
-    statusElement, idField, rowValues, sortValue, onSelect: enableAddToQuote
+    statusElement, idField, rowValues, sortValue, onSelect: enableAddToQuote, onChange: syncMotorVoltage
 });
 const resultsTables = {
     btr: createResultsTable("btr", btrResultsStatus, "model", unit => [
@@ -1535,6 +1560,16 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
             savedUnits[quoteUnitNumber] = {
                 ...selectedUnit,
                 productLine: "PCD",
+                motorVoltage: motorVoltageSelect.value,
+                ...(() => {
+                    const motor = window.selectSgsPcd.getMotor(selectedUnit.arrangement, motorVoltageSelect.value, selectedUnit.fanHp, selectedUnit.fanRpm);
+                    return {
+                        motorFlaPerFan: motor?.amps,
+                        motorDescription: motor?.description,
+                        motorWiring: motor?.wiring,
+                        fanType: window.selectSgsPcd.fanType
+                    };
+                })(),
                 price: selectedUnit.listPrice,
                 cellCount: 1,
                 roomLoad: Number(roomLoadInput.value),
@@ -1573,6 +1608,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
             savedUnits[quoteUnitNumber] = {
                 ...selectedUnit,
                 productLine: "DT",
+                motorVoltage: motorVoltageSelect.value,
                 price: selectedUnit.listPrice,
                 cellCount: 1,
                 roomLoad: Number(roomLoadInput.value),
@@ -1707,6 +1743,7 @@ document.getElementById("add-to-quote").addEventListener("click", () => {
                 defrostType: document.getElementById("defrost-type").value,
                 refrigerantFeed: document.getElementById("refrigerant-feed").value,
                 coilRatingCondition: roomTemperature - targetTd > 25 ? "WET" : "Frosted",
+                motorVoltage: motorVoltageSelect.value,
                 capacityUnder: Number(btrCapacityUnderInput.value),
                 capacityOver: Number(btrCapacityOverInput.value),
                 location: unitRow.location || "",
@@ -1870,6 +1907,7 @@ if (Number.isInteger(quoteUnitNumber) && quoteUnitNumber >= 1 && quoteUnitNumber
         if (savedUnit) {
             setProductLine(savedUnit.productLine);
             if (["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(savedUnit.productLine)) {
+                preferredMotorVoltage = savedUnit.motorVoltage ?? null;
                 roomLoadInput.value = String(savedUnit.roomLoad ?? "");
                 numberOfEvaporatorsInput.value = String(savedUnit.numberOfEvaporators ?? 1);
                 lhCountInput.value = String(savedUnit.lhCount ?? 0);
