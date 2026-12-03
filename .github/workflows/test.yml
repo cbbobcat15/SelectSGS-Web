@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Script version stamps are current
+        run: python3 tools/stamp-versions.py --check
