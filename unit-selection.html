@@ -2718,6 +2718,7 @@ function findDtUnits() {
         return [{
             ...unit,
             model: `${unit.series}-${unit.model}`,
+            displayModel: `${unit.series}${unit.tube}-${unit.model}`,
             key: `${unit.series}|${unit.model}|${unit.tube}`,
             ...(hasReheat ? {
                 reheatCoil: "HGR",
@@ -2765,7 +2766,7 @@ let dtSortKey = "listPrice";
 let dtSortDirection = "asc";
 
 function getDtSortValue(unit, key) {
-    if (key === "model") return unit.model;
+    if (key === "model") return unit.displayModel;
     const value = unit[key];
     return Number.isFinite(value) && !(key === "listPrice" && !value) ? value : null;
 }
@@ -2795,7 +2796,7 @@ function renderDtResultsRows() {
         row.tabIndex = 0;
         row.setAttribute("aria-selected", String(unit.key === selectedDtUnitKey));
         const values = [
-            unit.model,
+            unit.displayModel,
             unit.reheatCoil === "HGR" ? `${unit.rowsDeep}+2` : unit.rowsDeep,
             unit.finsPerInch,
             unit.actualTr.toFixed(2),
