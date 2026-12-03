@@ -1601,8 +1601,6 @@ function renderUnitDetails(unitNumber) {
         ["# of cells", getUnitCellCount(unit)],
         ["Base HOR", `${unit.baseHor.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MBH`],
         ["Corrected HOR", `${unit.correctedHor.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MBH`],
-        ["Location", unitRow ? unitRow.querySelector('[data-unit-field="location"]').value : unit.location],
-        ["Unit tag", unitRow ? unitRow.querySelector('[data-unit-field="tag"]').value : unit.tag],
         ["Required capacity", `${unit.requiredCapacity.toLocaleString()} MBH`],
         ["Capacity match", `${unit.capacityPercent.toFixed(1)}%`],
         ["Refrigerant", unit.refrigerant],
