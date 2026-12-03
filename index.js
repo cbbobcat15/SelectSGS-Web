@@ -1811,7 +1811,7 @@ function buildEvaporatorSpec(unit) {
             faceArea: round(Number(faceArea), 1),
             surfaceArea: orNA(isBtr ? physical?.totalSurfaceAreaSqFt : unit.surfaceAreaSqFt),
             volume: orNA(unit.coilVolumeFt3),
-            charge: NA,
+            charge: isPcd ? undefined : NA,
             weight: orNA(weight),
             fanDiameter: orNA(fanDiameter),
             fanType: isPcd ? orNA(unit.fanType ?? window.selectSgsPcd?.fanType) : NA,
@@ -1827,7 +1827,7 @@ function buildEvaporatorSpec(unit) {
         defrost: {
             defrostType: evaporatorDefrostDescriptions[unit.defrostType] ?? orNA(unit.defrostType),
             feed: evaporatorFeedDescriptions[unit.refrigerantFeed] ?? orNA(unit.refrigerantFeed),
-            hand: NA
+            hand: isPcd && getHandCounts(unit) ? `${getHandCounts(unit).lh} LH & ${getHandCounts(unit).rh} RH` : NA
         },
         electrical: isPcd ? {
             voltage: orNA(unit.motorVoltage),

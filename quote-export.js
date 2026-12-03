@@ -635,7 +635,7 @@
             ["Coil Face Area ft²", coil.faceArea],
             ["Coil Surface Area ft²", coil.surfaceArea],
             ["Coil Volume ft³", coil.volume],
-            ["R717 Refrigerant Wt (lb)", coil.charge]
+            ...(coil.charge === undefined ? [] : [["R717 Refrigerant Wt (lb)", coil.charge]])
         ];
         const coilRight = [
             ["Est. Shipping Weight Lbs", coil.weight],
