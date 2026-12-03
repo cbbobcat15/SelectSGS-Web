@@ -477,7 +477,8 @@
             [33, "C", "N/A"], [33, "I", isDtc ? Number(unit.fanMotor) : "N/A"],
             [34, "C", unit.motorVoltage], [34, "I", "N/A"],
             [35, "C", unit.r717ChargeLb ?? "N/A"], [35, "I", "N/A"],
-            [36, "C", unit.airFlowCfm ?? "N/A"], [37, "C", "N/A"]
+            [36, "C", Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm : "N/A"],
+            [37, "C", Number.isFinite(unit.airFlowCfm) && unit.cellCount > 0 ? Math.round(unit.airFlowCfm / unit.cellCount) : "N/A"]
         ];
         if (isDtc) {
             descriptionValues.push(
@@ -490,6 +491,31 @@
             );
         }
         for (const [row, column, value] of descriptionValues) set(row, column, value);
+
+        // Evaporation rate goes beside the airflow rows, in cells copied from the Pump GPM/cell row so the formatting matches.
+        const evaporation = unit.evaporationRate;
+        const evaporationLines = [
+            [36, "Evaporation Rate (GPM)", evaporation ? Math.round(evaporation.gallonsPerMinute * 10) / 10 : "N/A"],
+            [37, "Evaporation Rate (gal/hr)", evaporation ? Math.round(evaporation.gallonsPerHour) : "N/A"]
+        ];
+        const styleRow = getRow(sheetData, 35);
+        for (const [row, label, value] of evaporationLines) {
+            for (const column of ["G", "H", "I", "J"]) {
+                const source = findCell(styleRow, `${column}35`);
+                const target = source.cloneNode(false);
+                target.setAttribute("r", `${column}${row}`);
+                getRow(sheetData, row).appendChild(target);
+            }
+            set(row, "G", label);
+            set(row, "I", value);
+            for (const reference of [`G${row}:H${row}`, `I${row}:J${row}`]) {
+                const merge = sheet.createElementNS(spreadsheetNamespace, "mergeCell");
+                merge.setAttribute("ref", reference);
+                const mergeCells = sheet.getElementsByTagNameNS(spreadsheetNamespace, "mergeCells")[0];
+                mergeCells.appendChild(merge);
+                mergeCells.setAttribute("count", String(mergeCells.getElementsByTagNameNS(spreadsheetNamespace, "mergeCell").length));
+            }
+        }
     }
 
     function makeItemEcSheet(templateXml, project, unit) {
@@ -967,7 +993,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "20261203-1200");
+        templateUrl.searchParams.set("v", "20261203-1300");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
