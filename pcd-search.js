@@ -14,7 +14,6 @@
         feed: byId("pcd-refrigerant-feed"),
         reheat: byId("pcd-reheat-coil"),
         esp: byId("pcd-esp"),
-        voltage: byId("pcd-voltage"),
         under: byId("pcd-capacity-under"),
         over: byId("pcd-capacity-over"),
         fpi: byId("pcd-fpi-filter"),
@@ -147,8 +146,7 @@
         const esp = Number(controls.esp.value);
         const { capacityUnder, capacityOver, fpiFilter, rowsFilter, tubeFilter, rpmFilter } = getFormState();
         const limitFaceVelocity = roomTemperature > 34;
-        const motorVoltage = controls.voltage.value;
-        const excluded = { roomTemperature: 0, faceVelocity: 0, noFactor: 0, motor: 0 };
+        const excluded = { roomTemperature: 0, faceVelocity: 0, noFactor: 0 };
         const factorCache = new Map();
 
         // Decide once per coil whether it can be ordered with this material, refrigerant, feed, defrost and reheat.
@@ -199,11 +197,6 @@
             const capacityDifference = (coilCapacity - targetCapacity) / targetCapacity * 100;
             if (capacityDifference < capacityUnder || capacityDifference > capacityOver) continue;
             const fanHp = row[hpAt];
-            const motor = logic.getMotor(arrangement, motorVoltage, fanHp, row[rpmAt]);
-            if (!motor) {
-                excluded.motor++;
-                continue;
-            }
             results.push({
                 key: `${coil.priceModel}|${reheatRows}|${row[rpmAt]}|${fanHp}`,
                 model: coil.priceModel,
@@ -221,11 +214,6 @@
                 fanHpTotal: coil.fans * fanHp,
                 fanHpLabel: `${coil.fans} x ${fanHp}`,
                 fanRpm: row[rpmAt],
-                motorVoltage,
-                motorFlaPerFan: motor.amps,
-                motorDescription: motor.description,
-                motorWiring: motor.wiring,
-                fanType: logic.fanType,
                 fanDiameterIn: coil.fanDiameterIn,
                 esp,
                 coilMaterial,
@@ -254,8 +242,7 @@
         const notes = [
             excluded.roomTemperature
                 ? `${excluded.roomTemperature.toLocaleString()} coils were left out because this defrost type needs a higher room temperature (air defrost 36°F, hot gas coil only 33°F).` : "",
-            excluded.faceVelocity ? `${excluded.faceVelocity.toLocaleString()} units were left out for a face velocity above ${maximumFaceVelocity} FPM.` : "",
-            excluded.motor ? `${excluded.motor.toLocaleString()} units were left out because no ${motorVoltage} motor is available for their HP and speed.` : ""
+            excluded.faceVelocity ? `${excluded.faceVelocity.toLocaleString()} units were left out for a face velocity above ${maximumFaceVelocity} FPM.` : ""
         ].filter(Boolean);
         status.textContent = results.length
             ? notes.length ? `Note: ${notes.join(" ")}` : ""
@@ -273,7 +260,6 @@
         controls.feed.value = savedUnit.refrigerantFeed ?? "";
         controls.reheat.value = savedUnit.reheatCoil ?? "";
         controls.esp.value = String(savedUnit.esp ?? 0);
-        controls.voltage.value = savedUnit.motorVoltage ?? "460/3/60";
         controls.under.value = String(savedUnit.capacityUnder ?? -15);
         controls.over.value = String(savedUnit.capacityOver ?? 15);
         controls.fpi.value = savedUnit.fpiFilter ?? "";

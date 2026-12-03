@@ -99,10 +99,18 @@ test("model number follows the PC/PF/PH naming format", () => {
 });
 
 test("fan motors are found by voltage, HP and speed and carry their type and wiring", () => {
-    const w = loadBrowserScripts("pcd-logic.js", "pcd-motors.js");
+    const w = loadBrowserScripts("evap-motor-data.js", "evap-motors.js", "pcd-logic.js");
     const motor = w.selectSgsPcd.getMotor("PC", "460/3/60", 3, 1750);
     assert.equal(motor.amps, 4.2);
     assert.equal(motor.description, "High Efficiency TEFC Inverter Duty Motors");
     assert.equal(motor.wiring, "Motor wired to Junction Box");
     assert.equal(w.selectSgsPcd.getMotor("PC", "380/3/60", 3, 1750), undefined);
+});
+
+test("only voltages that have a motor for the selected unit are offered", () => {
+    const { selectSgsEvapMotors: motors } = loadBrowserScripts("evap-motor-data.js", "evap-motors.js");
+    assert.deepEqual(Array.from(motors.availableVoltages("PC", 3, 1750)), ["208/3/60", "230/3/60", "460/3/60", "575/3/60"]);
+    assert.deepEqual(Array.from(motors.availableVoltages("BTR", 1 / 6)), ["115/1/60", "208/1/60", "230/1/60"]);
+    assert.equal(motors.find("DT", "208/3/60", 0.3333).amps, 1.1);
+    assert.equal(motors.find("DT", "208/3/60", 0.3333).wiring, "Motor wired to a Non Fuse Disconnect");
 });

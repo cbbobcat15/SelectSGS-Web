@@ -14,7 +14,7 @@ Files written next to the pages (one set per arrangement, so a page only loads t
     pcd-ratings-pc.js  pcd-ratings-pf.js  pcd-ratings-ph.js
     pcd-pricing-pc.js  pcd-pricing-pf.js  pcd-pricing-ph.js
 
-pcd-motors.js holds fan motor amps, descriptions and wiring by voltage, HP and RPM.
+evap-motor-data.js holds fan motor amps, descriptions and wiring by voltage, HP and RPM for PC/PF/PH, BTR and DT/DTX.
 pcd-capacity-factors.js is written by hand from the catalog table (section 1.6), not generated here.
 """
 import collections
@@ -135,11 +135,14 @@ def build_pricing(tables, combo):
     return {"optionDefinitions": definitions, "models": models}
 
 
+MOTOR_LINES = {**ARRANGEMENTS, "BTR": "BTR", "DT/DTX": "DT"}
+
+
 def build_motors(tables):
-    """Fan motor amps, description and wiring by arrangement, voltage, HP and RPM."""
-    motors = {arrangement: {} for arrangement in ARRANGEMENTS.values()}
+    """Fan motor amps, description and wiring by product line, voltage, HP and RPM (PC/PF/PH, BTR and DT/DTX)."""
+    motors = {line: {} for line in MOTOR_LINES.values()}
     for row in rows_of(tables["tbl_MOTOR"]):
-        arrangement = ARRANGEMENTS.get(row["strMODEL_COMBO"])
+        arrangement = MOTOR_LINES.get(row["strMODEL_COMBO"])
         if not arrangement:
             continue
         key = f'{row["strVOLT"]}|{number(row["strHP"])}|{int(float(row["intMOTOR_RPM"]))}'
@@ -152,7 +155,7 @@ def main():
         raise SystemExit(__doc__)
     print("Decoding", sys.argv[1], "(about 20 seconds)")
     tables = load_tables(sys.argv[1])
-    dump("pcd-motors.js", "window.selectSgsPcdMotors = ", build_motors(tables))
+    dump("evap-motor-data.js", "window.selectSgsEvapMotorData = ", build_motors(tables))
     for combo, arrangement in ARRANGEMENTS.items():
         lower = arrangement.lower()
         ratings = build_ratings(tables, combo, arrangement)

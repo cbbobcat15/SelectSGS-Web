@@ -1748,6 +1748,11 @@ function buildEvaporatorSpec(unit) {
     const unitType = isPcd ? unit.arrangement : isDt ? (unit.series === "DTX" ? "DTX" : "DT") : unit.productLine;
     const roomTemperature = Number(unit.roomTemperature);
     const ratedBtuhPerUnit = ratedCapacity * targetTd;
+    // Fan motor for the voltage chosen at selection (PC/PF/PH units carry their own motor data).
+    const motor = isPcd ? undefined
+        : isBtr || isDt ? window.selectSgsEvapMotors?.find(isBtr ? "BTR" : "DT", unit.motorVoltage, perFanHp, motorRpm)
+        : undefined;
+    const motorFlaPerFan = isPcd ? unit.motorFlaPerFan : motor?.amps;
 
     return {
         designConditions: {
@@ -1819,7 +1824,7 @@ function buildEvaporatorSpec(unit) {
             fanHp: round(perFanHp, 3),
             motorHp: round(perFanHp, 3),
             motorRpm: orNA(motorRpm),
-            motorDescription: isPcd ? orNA(unit.motorDescription) : NA,
+            motorDescription: orNA(isPcd ? unit.motorDescription : motor?.description),
             width: round(dimensions?.[1], 1),
             length: round(dimensions?.[0], 1),
             height: round(dimensions?.[2], 1)
@@ -1829,11 +1834,11 @@ function buildEvaporatorSpec(unit) {
             feed: evaporatorFeedDescriptions[unit.refrigerantFeed] ?? orNA(unit.refrigerantFeed),
             hand: isPcd && getHandCounts(unit) ? `${getHandCounts(unit).lh} LH & ${getHandCounts(unit).rh} RH` : NA
         },
-        electrical: isPcd ? {
+        electrical: isPcd || motor ? {
             voltage: orNA(unit.motorVoltage),
-            flaPerFan: orNA(unit.motorFlaPerFan),
-            flaTotal: round(unit.motorFlaPerFan * Number(unit.fans), 1),
-            wiring: orNA(unit.motorWiring)
+            flaPerFan: orNA(motorFlaPerFan),
+            flaTotal: round(motorFlaPerFan * Number(fanCount), 2),
+            wiring: orNA(isPcd ? unit.motorWiring : motor?.wiring)
         } : { voltage: NA, flaPerFan: NA, flaTotal: NA, wiring: NA }
     };
 }

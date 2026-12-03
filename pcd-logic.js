@@ -154,8 +154,7 @@
 
     // Fan motor for a voltage, HP and RPM (its type depends only on the HP and RPM): { amps, description, wiring }.
     function getMotor(arrangement, voltage, hp, rpm) {
-        const entry = window.selectSgsPcdMotors?.[arrangement]?.[`${voltage}|${Number(hp)}|${Number(rpm)}`];
-        return entry ? { amps: entry[0], description: entry[1], wiring: entry[2] } : undefined;
+        return window.selectSgsEvapMotors?.find(arrangement, voltage, hp, rpm);
     }
 
     const fanType = "Axial Cast Aluminum";
