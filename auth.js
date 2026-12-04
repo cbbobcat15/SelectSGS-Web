@@ -167,7 +167,7 @@
         brand.href = HOME_PAGE;
         var logo = document.createElement("img");
         logo.className = "brand-logo";
-        logo.src = "sgs-logo.png";
+        logo.src = "sgs-logo.svg";
         logo.alt = "SGS";
         brand.appendChild(logo);
         var name = document.createElement("span");

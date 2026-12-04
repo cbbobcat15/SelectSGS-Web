@@ -1161,7 +1161,7 @@
 
         const exportDate = new Date().toISOString().slice(0, 10);
         const templateUrl = new URL("quote-template.xlsx", document.baseURI);
-        templateUrl.searchParams.set("v", "c691819964");
+        templateUrl.searchParams.set("v", "2f194c6b6d");
         const templateResponse = await fetch(templateUrl, { cache: "no-store" });
         if (!templateResponse.ok) {
             throw new Error(`The quote template could not be loaded (HTTP ${templateResponse.status}).`);
@@ -1174,15 +1174,9 @@
             throw new Error("The quote template is missing a required worksheet.");
         }
         const stylesEntry = files.find(file => file.name === "xl/styles.xml");
-        const drawingEntry = files.find(file => file.name === "xl/drawings/drawing2.xml");
-        if (!stylesEntry || !drawingEntry) throw new Error("The quote template is missing its styles or logo drawing.");
+        if (!stylesEntry) throw new Error("The quote template is missing its styles.");
         const styles = buildQuoteStyles(await readZipEntryText(stylesEntry));
         replaceZipEntryText(stylesEntry, styles.xml);
-        // Keep the logo at its natural size when the specification sheet's columns are resized.
-        replaceZipEntryText(drawingEntry, (await readZipEntryText(drawingEntry))
-            .replace(/<xdr:twoCellAnchor[^>]*>/, "<xdr:oneCellAnchor>")
-            .replace(/<\/xdr:from><xdr:to>[\s\S]*?<\/xdr:to>/, '</xdr:from><xdr:ext cx="2743206" cy="880874"/>')
-            .replace("</xdr:twoCellAnchor>", "</xdr:oneCellAnchor>"));
         const quote = makeQuoteSheet(await readZipEntryText(quoteSheet), project, units, exportDate, styles.ids);
         replaceZipEntryText(quoteSheet, quote.xml);
         await makeItemSheets(files, project, units, itemSheet, { exportDate, styles: styles.ids, quoteLastRow: quote.lastRow });
