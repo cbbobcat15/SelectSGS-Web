@@ -475,9 +475,18 @@ function updateBtrSelectionVisibility() {
     document.getElementById("max-face-velocity").textContent =
         roomTemperature > 34 ? "630" : "N/A";
     document.getElementById("target-coil-temperature").textContent = formatBtrNumber(targetCoilTemperature);
-    document.getElementById("target-capacity-per-coil").textContent = targetTd > 0
-        ? formatBtrNumber(Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value))
-        : "N/A";
+    document.getElementById("target-room-temperature").textContent = formatBtrNumber(roomTemperature);
+
+    // Capacity per coil: TR large, with the total BTUH beside it in small italics.
+    const roomLoadTr = Number(roomLoadInput.value);
+    const evaporatorCount = Math.max(1, Number(numberOfEvaporatorsInput.value) || 1);
+    const coilTr = roomLoadTr / evaporatorCount;
+    const capacityOutput = document.getElementById("target-capacity-per-coil");
+    const btuh = document.createElement("small");
+    const btuhText = document.createElement("em");
+    btuhText.textContent = `(${formatBtrNumber(coilTr * 12000)} BTUH)`;
+    btuh.append(btuhText);
+    capacityOutput.replaceChildren(`${formatBtrNumber(coilTr)} TR `, btuh);
 }
 
 // The evaporator results tables share their sorting, selection and keyboard handling (results-table.js); each line supplies
@@ -672,7 +681,12 @@ function setProductLine(productLine) {
     pcdResultsPanel.hidden = true;
     unitSelectionActions.hidden = false;
     findUnitButton.hidden = isEvaporator;
-    handInputs.style.display = ["CF", "FL", "DT", "PCD"].includes(activeProductLine) ? "contents" : "none";
+    // RH/LH counts are entered on the quote page's Selected Unit panel for PC/PF/PH, so they are not asked for here.
+    handInputs.style.display = ["CF", "FL", "DT"].includes(activeProductLine) ? "contents" : "none";
+    if (activeProductLine === "PCD") {
+        lhCountInput.value = "0";
+        syncHandCounts("lh");
+    }
     document.getElementById("result").hidden = isEvaporator;
     updateBtrSelectionVisibility();
     r22Option.disabled = activeProductLine !== "IEC";
@@ -879,7 +893,7 @@ function findStcUnits() {
     const defrostType = stcDefrostTypeSelect.value;
     const minimumDifference = Number(stcCapacityUnderInput.value);
     const maximumDifference = Number(stcCapacityOverInput.value);
-    const fpiFilter = stcFpiFilterSelect.value === "" ? null : Number(stcFpiFilterSelect.value);
+    const fpiFilter = window.selectSgsMultiFilter.list(stcFpiFilterSelect.value)?.map(Number) ?? null;
     const maximumFaceVelocity = Number(roomTemperatureInput.value) > 34 ? 630 : Infinity;
     const availableUnits = window.selectSgsStcRatings;
     if (!Array.isArray(availableUnits) || availableUnits.length === 0) {
@@ -896,7 +910,7 @@ function findStcUnits() {
 
     const missingCorrectionModels = new Set();
     resultsTables.stc.units = availableUnits.flatMap(unit => {
-        if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
+        if (fpiFilter !== null && !fpiFilter.includes(unit.finsPerInch)) return [];
         const catalogCoilCapacity = unit[capacityKey];
         if (!Number.isFinite(catalogCoilCapacity)) return [];
         const rowCount = Number(unit.rowsDeep);
@@ -1088,7 +1102,7 @@ function findCfFamilyUnits(line) {
     // Coil temperature above 30°F is a wet coil; at or below 30°F it is a frosted coil (Table 2).
     const targetCoilTemperature = Number(roomTemperatureInput.value) - targetTd;
     const coilRatingCondition = targetCoilTemperature > 30 ? "WET" : "Frosted";
-    const tubeFilter = line.tubeFilterSelect.value;
+    const tubeFilter = window.selectSgsMultiFilter.list(line.tubeFilterSelect.value);
     // DX feed, HGC, ED and EDL are available on 3/4" (D) tube coils only; copper is priced for 3/4" tube only.
     const threeQuarterInchOnly = line.requiresThreeQuarterTube();
     const coilMaterial = line.coilMaterialSelect.value;
@@ -1097,14 +1111,14 @@ function findCfFamilyUnits(line) {
     const esp = Number(line.espSelect.value);
     const minimumDifference = Number(line.capacityUnderInput.value);
     const maximumDifference = Number(line.capacityOverInput.value);
-    const fpiFilter = line.fpiFilterSelect.value === "" ? null : Number(line.fpiFilterSelect.value);
+    const fpiFilter = window.selectSgsMultiFilter.list(line.fpiFilterSelect.value)?.map(Number) ?? null;
     const maximumFaceVelocity = Number(roomTemperatureInput.value) > 34 ? 630 : Infinity;
     const missingCorrectionModels = new Set();
 
     line.table.units = availableUnits.flatMap(unit => {
-        if (unit.esp !== esp || (tubeFilter && unit.tube !== tubeFilter)) return [];
+        if (unit.esp !== esp || (tubeFilter && !tubeFilter.includes(unit.tube))) return [];
         if (unit.tube === "E" && threeQuarterInchOnly) return [];
-        if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
+        if (fpiFilter !== null && !fpiFilter.includes(unit.finsPerInch)) return [];
         if (!Number.isFinite(unit.capacityBtuhPerTd) || !Number.isFinite(unit.faceVelocityFpm)) return [];
         if (unit.faceVelocityFpm > maximumFaceVelocity) return [];
         const rowCount = String(unit.rowsDeep);
@@ -1285,10 +1299,10 @@ function findDtUnits() {
     const ratingKey = (coilRatingCondition === "WET" ? "wet" : "frosted") + (refrigerantFeed === "DX" ? "Dx" : "Rec");
     const minimumDifference = Number(dtCapacityUnderInput.value);
     const maximumDifference = Number(dtCapacityOverInput.value);
-    const fpiFilter = dtFpiFilterSelect.value === "" ? null : Number(dtFpiFilterSelect.value);
-    const rowsFilter = dtRowsFilterSelect.value === "" ? null : Number(dtRowsFilterSelect.value);
-    const seriesFilter = dtSeriesFilterSelect.value;
-    const tubeFilter = dtTubeFilterSelect.value;
+    const fpiFilter = window.selectSgsMultiFilter.list(dtFpiFilterSelect.value)?.map(Number) ?? null;
+    const rowsFilter = window.selectSgsMultiFilter.list(dtRowsFilterSelect.value)?.map(Number) ?? null;
+    const seriesFilter = window.selectSgsMultiFilter.list(dtSeriesFilterSelect.value);
+    const tubeFilter = window.selectSgsMultiFilter.list(dtTubeFilterSelect.value);
     const maximumFaceVelocity = roomTemperature > 34 ? 630 : Infinity;
     // Hot gas reheat (same process as the BTR): the coil is rated with the selected rows, but the unit is the
     // same model with two more rows, so air flow, face velocity, geometry and price come from that model.
@@ -1304,10 +1318,10 @@ function findDtUnits() {
 
     resultsTables.dt.units = availableUnits.flatMap(unit => {
         // 5/8" tube units are stainless only; other materials are 3/4" tube.
-        if (!Number.isFinite(unit.weightsLb?.[coilMaterial]) || tubeFilter && unit.tube !== tubeFilter) return [];
-        if (seriesFilter && unit.series !== seriesFilter) return [];
-        if (fpiFilter !== null && unit.finsPerInch !== fpiFilter) return [];
-        if (rowsFilter !== null && unit.rowsDeep !== rowsFilter) return [];
+        if (!Number.isFinite(unit.weightsLb?.[coilMaterial]) || tubeFilter && !tubeFilter.includes(unit.tube)) return [];
+        if (seriesFilter && !seriesFilter.includes(unit.series)) return [];
+        if (fpiFilter !== null && !fpiFilter.includes(unit.finsPerInch)) return [];
+        if (rowsFilter !== null && !rowsFilter.includes(unit.rowsDeep)) return [];
         const ratedCapacity = unit[ratingKey];
         if (!Number.isFinite(ratedCapacity) || !Number.isFinite(unit.faceVelocityFpm)) return [];
         const physicalUnit = hasReheat

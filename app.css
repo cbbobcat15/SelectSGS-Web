@@ -189,7 +189,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 
 .selection-workspace {
     display: grid;
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    grid-template-columns: minmax(380px, 450px) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-3);
     /* Room for the sticky action bar so it never covers the last row. */
@@ -280,18 +280,22 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 
 /* Design conditions become a thin summary strip */
 .btr-derived-values {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: flex-start;
     gap: var(--space-3);
     padding: 12px 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow);
+    text-align: center;
 }
 .btr-derived-values[hidden] { display: none; }
 .btr-derived-values h2 {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
+    text-align: left;
     margin: 0;
     color: var(--ink-muted);
     font-size: .75rem;
@@ -302,11 +306,12 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 .btr-derived-row { display: block; margin: 0; }
 .btr-derived-row span {
     display: block;
+    white-space: nowrap;
     margin-bottom: 2px;
     color: var(--ink-muted);
     font-size: .78rem;
     font-weight: 600;
-    text-align: left;
+    text-align: center;
 }
 .btr-derived-row output {
     display: block;
@@ -315,11 +320,14 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     border: 0;
     background: none;
     color: var(--ink);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 700;
-    text-align: left;
+    text-align: center;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
+.btr-derived-row output small { display: block; margin-top: 1px; color: var(--ink-muted); font-size: .78rem; font-weight: 600; }
+.btr-derived-row output small em { font-style: italic; }
 
 .requirements-hint {
     margin: 0;
@@ -404,7 +412,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     color: var(--brand-dark);
 }
 .btr-results-table tbody tr:nth-child(even):not([aria-selected="true"]) { background: #fafcfd; }
-.btr-results-table tbody tr:hover { background: var(--brand-soft); }
+.btr-results-table tbody tr:hover:not([aria-selected="true"]) { background: var(--brand-soft); }
 .btr-results-table tbody tr[aria-selected="true"] {
     background: #d7e8fa;
     outline: 2px solid var(--brand);
@@ -658,3 +666,76 @@ main > .stepper { margin-bottom: var(--space-2); }
 .unit-details dd:has(em) { font-size: .82rem; padding-left: 3px; padding-right: 3px; }
 .unit-details dd em { font-size: .74rem; }
 .project-tree-actions { grid-template-columns: repeat(2, 1fr); }
+
+/* Selection inputs: label beside field, so every required input fits on screen without scrolling */
+@media (min-width: 1101px) {
+    .inputs-panel .card {
+        display: grid;
+        grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 10px;
+        padding: 12px var(--space-3);
+    }
+    .inputs-panel .card[hidden], .inputs-panel .card[style*="display: none"] { display: none; }
+    .inputs-panel .card > h2, .inputs-panel .card > .card-title,
+    .inputs-panel .card > .field-row, .inputs-panel .card > #hand-inputs,
+    .inputs-panel .card > p, .inputs-panel .card > div { grid-column: 1 / -1; }
+    .inputs-panel .card > h2, .inputs-panel .card > .card-title { margin: 0 0 2px; }
+    .inputs-panel .card > label { grid-column: 1; margin: 0; line-height: 1.2; }
+    .inputs-panel .card > select, .inputs-panel .card > input, .inputs-panel .card > .input-unit { grid-column: 2; }
+    .inputs-panel .card input, .inputs-panel .card select { padding: 6px 10px; }
+    .inputs-panel .field-row label:first-child { margin-top: 0; }
+    .inputs-panel .field-row { gap: 0 var(--space-3); }
+    .inputs-panel .field-row label { display: block; margin: 0 0 3px; }
+    .inputs-panel #hand-inputs { display: contents; }
+}
+
+/* Multi-choice results filters (FPI, Rows Deep, Tube Diameter, Series, Fan Speed) */
+.multi-filter { position: relative; }
+.multi-filter-button {
+    min-width: 64px;
+    max-width: 150px;
+    padding: 5px 24px 5px 10px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm, 6px);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23556' stroke-width='1.6'/></svg>") no-repeat right 8px center;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.multi-filter-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(20, 40, 60, .18);
+}
+.multi-filter-panel[hidden] { display: none; }
+.multi-filter-panel label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: .88rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.multi-filter-panel label:hover { background: var(--brand-soft); }
+.multi-filter-panel input { width: auto; margin: 0; }
+
+/* Results table: columns centered, except the Model (left) and List Price (right) columns */
+.btr-results-table th, .btr-results-table td { text-align: center; }
+.btr-results-table th:first-child, .btr-results-table td:first-child { text-align: left; }
+.btr-results-table th:last-child, .btr-results-table td:last-child { text-align: right; }
+.btr-results-table .unit-detail-row td { text-align: left; }

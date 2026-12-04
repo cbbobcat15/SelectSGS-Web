@@ -144,7 +144,13 @@
         const reheatCoil = controls.reheat.value;
         const reheatRows = reheatCoil === "HGR" || reheatCoil === "HBR" ? 1 : 0;
         const esp = Number(controls.esp.value);
-        const { capacityUnder, capacityOver, fpiFilter, rowsFilter, tubeFilter, rpmFilter } = getFormState();
+        const state = getFormState();
+        const { capacityUnder, capacityOver } = state;
+        const choices = value => window.selectSgsMultiFilter.list(value);
+        const fpiFilter = choices(state.fpiFilter)?.map(Number);
+        const rowsFilter = choices(state.rowsFilter)?.map(Number);
+        const tubeFilter = choices(state.tubeFilter);
+        const rpmFilter = choices(state.rpmFilter)?.map(Number);
         const limitFaceVelocity = roomTemperature > 34;
         const excluded = { roomTemperature: 0, faceVelocity: 0, noFactor: 0 };
         const factorCache = new Map();
@@ -152,8 +158,8 @@
         // Decide once per coil whether it can be ordered with this material, refrigerant, feed, defrost and reheat.
         const eligible = data.coils.map(coil => {
             if (coil.material !== material || coil.reheat !== reheatRows) return null;
-            if (tubeFilter && coil.tube !== tubeFilter || rowsFilter && coil.rowsDeep !== Number(rowsFilter)) return null;
-            if (fpiFilter && coil.finsPerInch !== Number(fpiFilter)) return null;
+            if (tubeFilter && !tubeFilter.includes(coil.tube) || rowsFilter && !rowsFilter.includes(coil.rowsDeep)) return null;
+            if (fpiFilter && !fpiFilter.includes(coil.finsPerInch)) return null;
             const minimumRoomTemperature = logic.getMinimumRoomTemperature(data.allowed, {
                 model: `${arrangement}${coil.tube}`, material, refrigerant, rowsDeep: coil.rowsDeep,
                 reheatCode: reheatCoil, refrigerantFeed, defrostType
@@ -185,7 +191,7 @@
         const results = [];
         for (const row of data.ratings.units) {
             const match = eligible[row[coilAt]];
-            if (!match || row[espAt] !== esp || rpmFilter && row[rpmAt] !== Number(rpmFilter)) continue;
+            if (!match || row[espAt] !== esp || rpmFilter && !rpmFilter.includes(row[rpmAt])) continue;
             const { coil, listPrice, factor } = match;
             const airFlowCfm = row[cfmAt];
             const faceVelocity = airFlowCfm / coil.faceArea;

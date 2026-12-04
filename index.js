@@ -2365,9 +2365,24 @@ function saveProjectData() {
     return saveActiveProjectToTree();
 }
 
+// Ten line items show at once without scrolling; the box is sized from the real row heights, and more rows scroll.
+const unitTableWrapper = document.querySelector(".unit-table-wrapper");
+const visibleUnitRowCount = 10;
+function sizeUnitScroll() {
+    if (unitList.hidden || unitRows.length <= visibleUnitRowCount) {
+        unitTableWrapper.style.maxHeight = "";
+        return;
+    }
+    const headerHeight = unitTableWrapper.querySelector("thead").offsetHeight;
+    const rowsHeight = unitRows.slice(0, visibleUnitRowCount).reduce((sum, row) => sum + row.offsetHeight, 0);
+    unitTableWrapper.style.maxHeight = `${headerHeight + rowsHeight + 2}px`;
+}
+window.addEventListener("resize", sizeUnitScroll);
+
 function updateUnitList() {
     const projectIsValid = projectForm.checkValidity();
     unitList.hidden = !projectIsValid;
+    sizeUnitScroll();
     document.getElementById("unit-details").hidden = !projectIsValid;
     optionsPanel.hidden = !projectIsValid ||
         !Number.isInteger(activeUnitNumber) ||

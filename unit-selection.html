@@ -422,7 +422,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="app.css?v=445136f03f">
+    <link rel="stylesheet" href="app.css?v=5ce92e075d">
 </head>
 
 <body>
@@ -604,7 +604,7 @@
                         <option value="" selected disabled>Select refrigerant feed</option>
                         <option value="RECIRC">Recirculated</option>
                         <option value="FLOODED">Flooded</option>
-                        <option value="DX">DX</option>
+                        <option value="DX">DX-Direct Expansion</option>
                     </select>
                     <p id="stc-factor-warning" role="alert" hidden></p>
                 </section>
@@ -644,7 +644,7 @@
                         <option value="RB">RB-Recirc Bottom</option>
                         <option value="RT">RT-Recirc Top</option>
                         <option value="FL">FL-Flooded</option>
-                        <option value="DX">DX</option>
+                        <option value="DX">DX-Direct Expansion</option>
                     </select>
 
                     <label for="cf-esp">ESP</label>
@@ -693,7 +693,7 @@
                         <option value="RB">RB-Recirc Bottom</option>
                         <option value="RT">RT-Recirc Top</option>
                         <option value="FL">FL-Flooded</option>
-                        <option value="DX">DX</option>
+                        <option value="DX">DX-Direct Expansion</option>
                     </select>
 
                     <label for="fl-esp">ESP</label>
@@ -745,7 +745,7 @@
                         <option value="RB">RB-Recirc Bottom</option>
                         <option value="RT">RT-Recirc Top</option>
                         <option value="FL">FL-Flooded</option>
-                        <option value="DX">DX</option>
+                        <option value="DX">DX-Direct Expansion</option>
                     </select>
 
                     <label for="dt-reheat-coil">Reheat Coil</label>
@@ -802,7 +802,7 @@
                         <option value="RB">RB-Recirc Bottom</option>
                         <option value="RT">RT-Recirc Top</option>
                         <option value="FL">FL-Flooded</option>
-                        <option value="DX">DX</option>
+                        <option value="DX">DX-Direct Expansion</option>
                     </select>
 
                     <label for="pcd-reheat-coil">Reheat</label>
@@ -830,11 +830,15 @@
     <section id="btr-derived-values" class="btr-derived-values" aria-labelledby="btr-derived-heading" hidden>
                 <h2 id="btr-derived-heading">Air Unit Design Conditions</h2>
                 <div class="btr-derived-row">
+                    <span id="target-room-temperature-label">Target Room Temp (°F)</span>
+                    <output id="target-room-temperature" aria-labelledby="target-room-temperature-label"></output>
+                </div>
+                <div class="btr-derived-row">
                     <span id="coil-rating-condition-label">Coil Rating Condition</span>
                     <output id="coil-rating-condition" aria-labelledby="coil-rating-condition-label"></output>
                 </div>
                 <div class="btr-derived-row">
-                    <span id="max-face-velocity-label">Max Face Velocity (FPM)</span>
+                    <span id="max-face-velocity-label">Max Face Vel. (FPM)</span>
                     <output id="max-face-velocity" aria-labelledby="max-face-velocity-label"></output>
                 </div>
                 <div class="btr-derived-row">
@@ -842,7 +846,7 @@
                     <output id="target-coil-temperature" aria-labelledby="target-coil-temperature-label"></output>
                 </div>
                 <div class="btr-derived-row">
-                    <span id="target-capacity-per-coil-label">Target Capacity per Coil (BTUH/TD)</span>
+                    <span id="target-capacity-per-coil-label">Target Capacity / Coil</span>
                     <output id="target-capacity-per-coil" aria-labelledby="target-capacity-per-coil-label"></output>
                 </div>
             </section>
@@ -1240,8 +1244,9 @@
 <script src="evap-motor-data.js?v=97063c3282"></script>
 <script src="evap-motors.js?v=5c8a062858"></script>
 <script src="pcd-logic.js?v=7b3f4d513e"></script>
-<script src="pcd-search.js?v=4351514bf0"></script>
-<script src="unit-selection.js?v=750caadc6e"></script>
+<script src="multi-filter.js?v=55b9f97355"></script>
+<script src="pcd-search.js?v=76d7931fb4"></script>
+<script src="unit-selection.js?v=8be7a3ee8d"></script>
 <script src="unit-selection-start.js?v=98709610d6"></script>
 
 </body>
