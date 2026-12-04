@@ -36,12 +36,56 @@
     //   sortValue(unit, key) optional override of defaultSortValue
     //   onSelect()         called after a unit is selected
     //   onChange()         called after the rows are rendered, a unit is selected or the table is cleared
-    function create({ rowsBody, header, statusElement, idField, rowValues, sortValue = defaultSortValue, onSelect = () => {}, onChange = () => {} }) {
+    //   details(unit)      optional [label, value] pairs shown in a row under the selected unit
+    function create({ rowsBody, header, statusElement, idField, rowValues, sortValue = defaultSortValue, onSelect = () => {}, onChange = () => {}, details = () => [] }) {
         const datasetName = idField === "model" ? "unitModel" : "unitKey";
         const selector = idField === "model" ? "tr[data-unit-model]" : "tr[data-unit-key]";
         const getId = unit => unit[idField];
 
+        // Cell styling: the model reads as a code, and the capacity difference becomes a colored badge (closer to target is greener).
+        function styleCell(cell, value, index) {
+            const text = String(value);
+            if (index === 0) {
+                cell.classList.add("model-cell");
+            } else if (/^[+-]?\d+(\.\d+)?%$/.test(text)) {
+                const badge = document.createElement("span");
+                const size = Math.abs(parseFloat(text));
+                badge.className = `cap-badge ${size <= 5 ? "cap-good" : size <= 10 ? "cap-ok" : "cap-far"}`;
+                badge.textContent = text;
+                cell.append(badge);
+                return;
+            }
+            cell.textContent = text;
+        }
+
+        // The details of the selected unit, as an extra row directly under it.
+        function showDetails() {
+            for (const old of rowsBody.querySelectorAll("tr.unit-detail-row")) old.remove();
+            const selected = rowsBody.querySelector('tr[aria-selected="true"]');
+            const unit = selected && table.units.find(candidate => String(getId(candidate)) === selected.dataset[datasetName]);
+            const pairs = unit ? details(unit).filter(([, value]) => value !== undefined && value !== null && value !== "") : [];
+            if (!pairs.length) return;
+            const row = document.createElement("tr");
+            row.className = "unit-detail-row";
+            const cell = document.createElement("td");
+            cell.colSpan = header.children.length;
+            const list = document.createElement("dl");
+            for (const [label, value] of pairs) {
+                const item = document.createElement("div");
+                const term = document.createElement("dt");
+                const description = document.createElement("dd");
+                term.textContent = label;
+                description.textContent = value;
+                item.append(term, description);
+                list.append(item);
+            }
+            cell.append(list);
+            row.append(cell);
+            selected.after(row);
+        }
+
         const table = {
+            idField,
             units: [],
             selectedKey: null,
             sortKey: "listPrice",
@@ -62,20 +106,22 @@
                     row.dataset[datasetName] = getId(unit);
                     row.tabIndex = 0;
                     row.setAttribute("aria-selected", String(getId(unit) === table.selectedKey));
-                    for (const value of rowValues(unit)) {
+                    rowValues(unit).forEach((value, index) => {
                         const cell = document.createElement("td");
-                        cell.textContent = value;
+                        styleCell(cell, value, index);
                         row.append(cell);
-                    }
+                    });
                     rowsBody.append(row);
                 }
+                showDetails();
                 onChange();
             },
 
             select(id) {
                 if (!table.units.some(unit => getId(unit) === id)) return;
                 table.selectedKey = id;
-                for (const row of rowsBody.rows) row.setAttribute("aria-selected", String(row.dataset[datasetName] === id));
+                for (const row of rowsBody.querySelectorAll(selector)) row.setAttribute("aria-selected", String(row.dataset[datasetName] === id));
+                showDetails();
                 onSelect();
                 onChange();
             },

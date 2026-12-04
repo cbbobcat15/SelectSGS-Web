@@ -2051,7 +2051,7 @@ function renderProjectTree() {
     }
     projectTreeStatus.textContent = activeProjects.length
         ? `${activeProjects.length} project${activeProjects.length === 1 ? "" : "s"}${activeProject ? " · changes save automatically" : ""}`
-        : archivedProjects.length ? "No active projects." : "No projects added yet.";
+        : archivedProjects.length ? "No active projects." : "No projects yet. Choose New Project to start one.";
     archivedProjectTreeToggle.hidden = archivedProjects.length === 0;
     archivedProjectTreeToggle.textContent =
         `${archivedProjectTreeToggle.getAttribute("aria-expanded") === "true" ? "Hide" : "Show"} archived projects (${archivedProjects.length})`;
