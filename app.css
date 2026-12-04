@@ -639,3 +639,22 @@ main > .stepper { margin-bottom: var(--space-2); }
     .btr-results-table tbody tr[aria-selected="true"] { background: #eee; outline: 2px solid #000; }
     .btr-results-table th { position: static; }
 }
+
+/* =====================================================================
+   Quote page: values that should stay on one line
+   ===================================================================== */
+/* Options table: column widths that keep "per Project", "per Cell" and "per Unit" on one line without a horizontal scrollbar */
+.option-table { min-width: 0; }
+.option-table th:first-child, .option-table td:first-child { width: 47%; }
+.option-table th:nth-child(2), .option-table td:nth-child(2) { width: 9%; }
+.option-table th:nth-child(3), .option-table td:nth-child(3) { width: 17%; white-space: nowrap; }
+.option-table th:nth-child(4), .option-table td:nth-child(4),
+.option-table th:nth-child(5), .option-table td:nth-child(5) { width: 13.5%; white-space: nowrap; }
+
+/* Selected Unit: the value column grows to fit its longest value; the long ones (moisture removal, evaporation rate) are set a
+   little smaller so they stay on one line without squeezing the labels. */
+.unit-details dl { grid-template-columns: minmax(0, 1fr) minmax(max-content, .9fr); }
+.unit-details dd { white-space: nowrap; }
+.unit-details dd:has(em) { font-size: .82rem; padding-left: 3px; padding-right: 3px; }
+.unit-details dd em { font-size: .74rem; }
+.project-tree-actions { grid-template-columns: repeat(2, 1fr); }
