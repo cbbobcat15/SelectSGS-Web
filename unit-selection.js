@@ -412,6 +412,28 @@ function areBtrDesignInputsPopulated() {
     );
 }
 
+// Says which required fields still block the search, and marks them, so a hidden results table is never a mystery.
+const requirementsHint = document.getElementById("requirements-hint");
+function updateRequirementsHint(designReady) {
+    const isEvaporator = ["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(activeProductLine);
+    const controls = [...document.querySelectorAll("#btr-inputs [required]")]
+        .filter(control => !control.closest("[hidden]") && control.closest("#hand-inputs") === null);
+    const missing = controls.filter(control => !control.checkValidity());
+    for (const control of document.querySelectorAll("#btr-inputs .field-missing")) control.classList.remove("field-missing");
+    const labelOf = control => document.querySelector(`label[for="${control.id}"]`)?.textContent.replace(/\s*\*$/, "").trim() || control.id;
+    const touched = designReady || [...document.querySelectorAll("#btr-inputs [data-populated]")].length > 0;
+    if (!isEvaporator || !missing.length || !touched) {
+        requirementsHint.hidden = true;
+        return;
+    }
+    for (const control of missing) control.classList.add("field-missing");
+    requirementsHint.replaceChildren();
+    const lead = document.createElement("strong");
+    lead.textContent = designReady ? "Choose these to see matching units: " : "Enter these to continue: ";
+    requirementsHint.append(lead, missing.map(labelOf).join(", "));
+    requirementsHint.hidden = false;
+}
+
 function updateBtrSelectionVisibility() {
     const designInputsPopulated = areBtrDesignInputsPopulated();
     const showAdditionalFields = ["BTR", "STC", "CF", "FL", "DT", "PCD"].includes(activeProductLine) && designInputsPopulated;
@@ -442,6 +464,7 @@ function updateBtrSelectionVisibility() {
     dtResultsPanel.hidden = activeProductLine !== "DT" || !showAdditionalFields || !dtSelectionsComplete;
     const pcdSelectionsComplete = [...pcdSelectionFields.querySelectorAll("select")].every(input => input.checkValidity());
     pcdResultsPanel.hidden = activeProductLine !== "PCD" || !showAdditionalFields || !pcdSelectionsComplete;
+    updateRequirementsHint(showAdditionalFields);
     if (!showAdditionalFields) return;
 
     const roomTemperature = Number(roomTemperatureInput.value);
@@ -480,7 +503,22 @@ function getSelectedMotorUnit() {
         ? { line: unit.arrangement, hp: unit.fanHp, rpm: unit.fanRpm }
         : { line: activeProductLine, hp: unit.fanHp };
 }
+// The sticky action bar names the selected unit and its list price, and says why Add to Quote is unavailable.
+const summaryModel = document.getElementById("selection-summary-model");
+const summaryPrice = document.getElementById("selection-summary-price");
+const summaryHint = document.getElementById("selection-summary-hint");
+function syncSelectionSummary() {
+    const table = resultsTables[activeProductLine.toLowerCase()];
+    const unit = table?.units.find(candidate => candidate[table.idField] === table.selectedKey);
+    const row = unit && document.querySelector(`#${activeProductLine.toLowerCase()}-results-rows tr[aria-selected="true"] td`);
+    summaryModel.textContent = unit ? row.textContent : "None";
+    summaryPrice.textContent = unit && unit.listPrice ? `${formatCurrency(unit.listPrice)} list` : "";
+    const hint = unit ? "" : table ? "Select a unit in the results table to enable Add to Quote." : "";
+    summaryHint.textContent = hint;
+    addToQuoteButton.title = hint;
+}
 function syncMotorVoltage() {
+    syncSelectionSummary();
     const motorUnit = getSelectedMotorUnit();
     const voltages = motorUnit ? window.selectSgsEvapMotors.availableVoltages(motorUnit.line, motorUnit.hp, motorUnit.rpm) : [];
     motorVoltageField.hidden = !voltages.length;
@@ -491,10 +529,25 @@ function syncMotorVoltage() {
         preferredMotorVoltage = null;
     }
 }
+// Secondary facts about the selected unit, shown in the row under it; each line shows the ones its units carry.
+function describeUnit(unit) {
+    const number = (value, unitText, digits = 0) => Number.isFinite(value)
+        ? `${value.toLocaleString(undefined, { maximumFractionDigits: digits })}${unitText ? ` ${unitText}` : ""}` : undefined;
+    return [
+        ["Coil capacity", number(unit.coilCapacity, "BTUH/TD")],
+        ["Face area", number(unit.faceArea, "ft\u00b2", 1)],
+        ["Surface area", number(unit.surfaceAreaSqFt, "ft\u00b2")],
+        ["Coil volume", number(unit.coilVolumeFt3, "ft\u00b3", 1)],
+        ["Coil weight", number(unit.coilWeightLb, "lb")],
+        ["Fans", Number.isFinite(unit.fans) ? String(unit.fans) : undefined],
+        ["Fan diameter", number(unit.fanDiameterIn, "in")],
+        ["External static", Number.isFinite(unit.esp) ? `${unit.esp}" w.c.` : undefined]
+    ];
+}
 const createResultsTable = (line, statusElement, idField, rowValues, sortValue) => window.selectSgsResultsTable.create({
     rowsBody: document.getElementById(`${line}-results-rows`),
     header: document.getElementById(`${line}-results-header`),
-    statusElement, idField, rowValues, sortValue, onSelect: enableAddToQuote, onChange: syncMotorVoltage
+    statusElement, idField, rowValues, sortValue, onSelect: enableAddToQuote, onChange: syncMotorVoltage, details: describeUnit
 });
 const resultsTables = {
     btr: createResultsTable("btr", btrResultsStatus, "model", unit => [

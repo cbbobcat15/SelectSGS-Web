@@ -6,8 +6,8 @@
     <link rel="icon" href="data:,">
     <meta charset="utf-8">
     <title>SelectSGS Web | Unit Selection</title>
-    <script src="auth.js?v=db1b33cafd"></script>
-<script src="results-table.js?v=8de9b6066a"></script>
+    <script src="auth.js?v=22960f3975"></script>
+<script src="results-table.js?v=3dbfbc7323"></script>
     <script src="auth-guard.js?v=513542de54"></script>
 
     <style>
@@ -421,20 +421,35 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="app.css?v=63cf50251f">
 </head>
 
 <body>
 <script src="auth-user-bar.js?v=fa9105392f"></script>
 
-<div class="container">
-    <h1>SelectSGS Web</h1>
-    <p id="unit-selection-target" hidden></p>
+<div class="container app-page">
+    <header class="page-header">
+        <div>
+            <h1>Select Equipment</h1>
+            <p id="unit-selection-target" hidden></p>
+        </div>
+        <nav class="stepper" aria-label="Progress">
+            <ol>
+                <li><a href="index.html">Project</a></li>
+                <li><span aria-current="step">Select unit</span></li>
+                <li><a href="index.html">Quote</a></li>
+            </ol>
+        </nav>
+    </header>
     <section id="project-summary" class="project-summary" aria-labelledby="project-heading" hidden>
         <h2 id="project-heading">Project Information</h2>
         <dl id="project-details"></dl>
         <a href="index.html">Edit project information</a>
     </section>
 
+    <div class="selection-workspace">
+    <aside class="inputs-panel" aria-label="Selection inputs">
+    <div class="card" id="product-line-card">
     <label for="product-line">Product Line</label>
     <select id="product-line">
         <option value="IEC">IEC</option>
@@ -446,8 +461,9 @@
         <option value="DT">DT/DTX Evaporator</option>
         <option value="PCD">PC/PF/PH Evaporator</option>
     </select>
+    </div>
 
-    <div id="condenser-inputs">
+    <div id="condenser-inputs" class="card">
     <label for="Capacity">Required Capacity (MBH)</label>
     <input id="Capacity" type="number" min="1">
 
@@ -482,27 +498,40 @@
     <div id="btr-inputs" hidden>
         <div class="btr-design-layout">
             <div class="btr-input-column">
-                <label for="room-load">Total Room Load (TR)</label>
-                <input id="room-load" type="number" step="any" value="0.0" required data-btr-design-input>
+                <div id="room-card" class="card">
+                    <h2 class="card-title">Room conditions</h2>
+                    <label for="room-load">Total Room Load</label>
+                    <span class="input-unit" data-unit="TR"><input id="room-load" type="number" step="any" value="0.0" required data-btr-design-input></span>
 
-                <label for="number-of-evaporators"># of Evaps</label>
-                <input id="number-of-evaporators" type="number" min="1" step="1" value="1" required data-btr-design-input>
+                    <label for="number-of-evaporators"># of Evaps</label>
+                    <input id="number-of-evaporators" type="number" min="1" step="1" value="1" required data-btr-design-input>
 
-                <div id="hand-inputs" style="display: none;">
-                    <label for="rh-count"># of RH Units</label>
-                    <input id="rh-count" type="number" min="0" step="1" value="1">
+                    <div id="hand-inputs" style="display: none;">
+                        <div class="field-row">
+                            <div>
+                                <label for="rh-count"># of RH Units</label>
+                                <input id="rh-count" type="number" min="0" step="1" value="1">
+                            </div>
+                            <div>
+                                <label for="lh-count"># of LH Units</label>
+                                <input id="lh-count" type="number" min="0" step="1" value="0">
+                            </div>
+                        </div>
+                    </div>
 
-                    <label for="lh-count"># of LH Units</label>
-                    <input id="lh-count" type="number" min="0" step="1" value="0">
+                    <div class="field-row">
+                        <div>
+                            <label for="room-temperature">Room Temp</label>
+                            <span class="input-unit" data-unit="°F"><input id="room-temperature" type="number" step="any" value="0.0" required data-btr-design-input></span>
+                        </div>
+                        <div>
+                            <label for="target-td">Target TD</label>
+                            <span class="input-unit" data-unit="°F"><input id="target-td" type="number" min="0" step="any" value="0.0" required data-btr-design-input></span>
+                        </div>
+                    </div>
                 </div>
 
-                <label for="room-temperature">Room Temp (dF)</label>
-                <input id="room-temperature" type="number" step="any" value="0.0" required data-btr-design-input>
-
-                <label for="target-td">Target TD (dF)</label>
-                <input id="target-td" type="number" min="0" step="any" value="0.0" required data-btr-design-input>
-
-                <section id="btr-selection-fields" aria-labelledby="btr-selection-heading" hidden>
+                <section id="btr-selection-fields" class="card" aria-labelledby="btr-selection-heading" hidden>
                     <h2 id="btr-selection-heading">BTR Selection</h2>
 
                     <label for="btr-refrigerant">Refrigerant</label>
@@ -544,7 +573,7 @@
                     </select>
                 </section>
 
-                <section id="stc-selection-fields" aria-labelledby="stc-selection-heading" hidden>
+                <section id="stc-selection-fields" class="card" aria-labelledby="stc-selection-heading" hidden>
                     <h2 id="stc-selection-heading">STC Selection</h2>
 
                     <label for="stc-refrigerant">Refrigerant</label>
@@ -579,7 +608,7 @@
                     <p id="stc-factor-warning" role="alert" hidden></p>
                 </section>
 
-                <section id="cf-selection-fields" aria-labelledby="cf-selection-heading" hidden>
+                <section id="cf-selection-fields" class="card" aria-labelledby="cf-selection-heading" hidden>
                     <h2 id="cf-selection-heading">CF Selection</h2>
 
                     <label for="cf-refrigerant">Refrigerant</label>
@@ -627,7 +656,7 @@
 
                 </section>
 
-                <section id="fl-selection-fields" aria-labelledby="fl-selection-heading" hidden>
+                <section id="fl-selection-fields" class="card" aria-labelledby="fl-selection-heading" hidden>
                     <h2 id="fl-selection-heading">FL Selection</h2>
 
                     <label for="fl-refrigerant">Refrigerant</label>
@@ -675,7 +704,7 @@
 
 
                 </section>
-                <section id="dt-selection-fields" aria-labelledby="dt-selection-heading" hidden>
+                <section id="dt-selection-fields" class="card" aria-labelledby="dt-selection-heading" hidden>
                     <h2 id="dt-selection-heading">DT/DTX Selection</h2>
 
                     <label for="dt-refrigerant">Refrigerant</label>
@@ -725,7 +754,7 @@
                     </select>
                 </section>
 
-                <section id="pcd-selection-fields" aria-labelledby="pcd-selection-heading" hidden>
+                <section id="pcd-selection-fields" class="card" aria-labelledby="pcd-selection-heading" hidden>
                     <h2 id="pcd-selection-heading">PC/PF/PH Selection</h2>
 
                     <label for="pcd-arrangement">Arrangement</label>
@@ -791,8 +820,13 @@
                     </select>
                 </section>
             </div>
+        </div>
+    </div>
+    </aside>
 
-            <section id="btr-derived-values" class="btr-derived-values" aria-labelledby="btr-derived-heading" hidden>
+    <div class="results-pane">
+        <p id="requirements-hint" class="requirements-hint" role="status" hidden></p>
+    <section id="btr-derived-values" class="btr-derived-values" aria-labelledby="btr-derived-heading" hidden>
                 <h2 id="btr-derived-heading">Air Unit Design Conditions</h2>
                 <div class="btr-derived-row">
                     <span id="coil-rating-condition-label">Coil Rating Condition</span>
@@ -811,8 +845,6 @@
                     <output id="target-capacity-per-coil" aria-labelledby="target-capacity-per-coil-label"></output>
                 </div>
             </section>
-        </div>
-    </div>
 
     <section id="btr-results-panel" class="btr-results-panel" aria-labelledby="btr-results-heading" hidden>
         <div class="btr-results-heading-row">
@@ -1162,18 +1194,27 @@
         <p id="pcd-results-status" role="status">Click Find Units to search matching coils.</p>
     </section>
 
+        <div id="result" class="result">
+        Enter design conditions and click Find Unit.
+    </div>
+    </div>
+    </div>
+
     <div id="unit-selection-actions" class="action-bar">
+        <div id="selection-summary" class="selection-summary" role="status" aria-live="polite">
+            <span class="summary-label">Selected unit</span>
+            <strong id="selection-summary-model">None</strong>
+            <span id="selection-summary-price" class="summary-price"></span>
+            <span id="selection-summary-hint" class="summary-hint"></span>
+        </div>
         <span id="motor-voltage-field" hidden>
             <label for="motor-voltage">Motor Voltage</label>
             <select id="motor-voltage"></select>
         </span>
         <button id="find-unit" type="button">Find Unit</button>
-        <button id="add-to-quote" type="button" disabled>Add to Quote</button>
+        <button id="add-to-quote" type="button" aria-describedby="selection-summary-hint" disabled>Add to Quote</button>
     </div>
 
-    <div id="result" class="result">
-        Enter design conditions and click Find Unit.
-    </div>
 </div>
 
 <span id="pcd-data-sources" hidden
@@ -1199,7 +1240,7 @@
 <script src="evap-motors.js?v=5c8a062858"></script>
 <script src="pcd-logic.js?v=7b3f4d513e"></script>
 <script src="pcd-search.js?v=4351514bf0"></script>
-<script src="unit-selection.js?v=d02b3b782e"></script>
+<script src="unit-selection.js?v=750caadc6e"></script>
 <script src="unit-selection-start.js?v=98709610d6"></script>
 
 </body>
