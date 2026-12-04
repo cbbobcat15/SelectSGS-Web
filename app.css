@@ -404,7 +404,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     color: var(--brand-dark);
 }
 .btr-results-table tbody tr:nth-child(even):not([aria-selected="true"]) { background: #fafcfd; }
-.btr-results-table tbody tr:hover { background: var(--brand-soft); }
+.btr-results-table tbody tr:hover:not([aria-selected="true"]) { background: var(--brand-soft); }
 .btr-results-table tbody tr[aria-selected="true"] {
     background: #d7e8fa;
     outline: 2px solid var(--brand);
@@ -681,3 +681,47 @@ main > .stepper { margin-bottom: var(--space-2); }
     .inputs-panel .field-row label { display: block; margin: 0 0 3px; }
     .inputs-panel #hand-inputs { display: contents; }
 }
+
+/* Multi-choice results filters (FPI, Rows Deep, Tube Diameter, Series, Fan Speed) */
+.multi-filter { position: relative; }
+.multi-filter-button {
+    min-width: 64px;
+    max-width: 150px;
+    padding: 5px 24px 5px 10px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm, 6px);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23556' stroke-width='1.6'/></svg>") no-repeat right 8px center;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.multi-filter-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(20, 40, 60, .18);
+}
+.multi-filter-panel[hidden] { display: none; }
+.multi-filter-panel label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: .88rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.multi-filter-panel label:hover { background: var(--brand-soft); }
+.multi-filter-panel input { width: auto; margin: 0; }
