@@ -189,7 +189,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 
 .selection-workspace {
     display: grid;
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    grid-template-columns: minmax(380px, 450px) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-3);
     /* Room for the sticky action bar so it never covers the last row. */
@@ -658,3 +658,26 @@ main > .stepper { margin-bottom: var(--space-2); }
 .unit-details dd:has(em) { font-size: .82rem; padding-left: 3px; padding-right: 3px; }
 .unit-details dd em { font-size: .74rem; }
 .project-tree-actions { grid-template-columns: repeat(2, 1fr); }
+
+/* Selection inputs: label beside field, so every required input fits on screen without scrolling */
+@media (min-width: 1101px) {
+    .inputs-panel .card {
+        display: grid;
+        grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 10px;
+        padding: 12px var(--space-3);
+    }
+    .inputs-panel .card[hidden], .inputs-panel .card[style*="display: none"] { display: none; }
+    .inputs-panel .card > h2, .inputs-panel .card > .card-title,
+    .inputs-panel .card > .field-row, .inputs-panel .card > #hand-inputs,
+    .inputs-panel .card > p, .inputs-panel .card > div { grid-column: 1 / -1; }
+    .inputs-panel .card > h2, .inputs-panel .card > .card-title { margin: 0 0 2px; }
+    .inputs-panel .card > label { grid-column: 1; margin: 0; line-height: 1.2; }
+    .inputs-panel .card > select, .inputs-panel .card > input, .inputs-panel .card > .input-unit { grid-column: 2; }
+    .inputs-panel .card input, .inputs-panel .card select { padding: 6px 10px; }
+    .inputs-panel .field-row label:first-child { margin-top: 0; }
+    .inputs-panel .field-row { gap: 0 var(--space-3); }
+    .inputs-panel .field-row label { display: block; margin: 0 0 3px; }
+    .inputs-panel #hand-inputs { display: contents; }
+}
