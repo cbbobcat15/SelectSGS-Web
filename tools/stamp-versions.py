@@ -51,7 +51,8 @@ def main():
             return f'{match.group(1)}{name}?v={digest(name)}"'
         # Scripts loaded on demand are named in data-* attributes (e.g. the PC/PF/PH rating files) and stamped the same way.
         text = re.sub(r'(data-[a-z-]+=")([A-Za-z0-9._-]+\.js)(?:\?v=[^"]*)?"', script, text)
-        return re.sub(r'(<script src=")([A-Za-z0-9._-]+\.js)(?:\?v=[^"]*)?"', script, text)
+        text = re.sub(r'(<script src=")([A-Za-z0-9._-]+\.js)(?:\?v=[^"]*)?"', script, text)
+        return re.sub(r'(<link rel="stylesheet" href=")([A-Za-z0-9._-]+\.css)(?:\?v=[^"]*)?"', script, text)
 
     for page in PAGES:
         process(page, stamp_page)

@@ -159,17 +159,32 @@
     function mountUserBar() {
         var user = currentUser();
         if (!user || document.getElementById("selectsgs-user-bar")) { return; }
-        var bar = document.createElement("div");
+        var bar = document.createElement("header");
         bar.id = "selectsgs-user-bar";
-        bar.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:12px;" +
-            "margin:0 auto 12px;font:14px Arial,sans-serif;color:#263746;width:min(100%,1760px);";
+        bar.className = "app-topbar";
+        var brand = document.createElement("a");
+        brand.className = "brand";
+        brand.href = HOME_PAGE;
+        var mark = document.createElement("span");
+        mark.className = "brand-mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "SG";
+        brand.appendChild(mark);
+        brand.appendChild(document.createTextNode("SelectSGS"));
+        var spacer = document.createElement("span");
+        spacer.className = "spacer";
         var label = document.createElement("span");
-        label.textContent = "Signed in as " + user.username + " (" + user.roleLabel + ")";
+        label.className = "user";
+        var name = document.createElement("strong");
+        name.textContent = user.username;
+        label.appendChild(name);
+        label.appendChild(document.createTextNode(" \u00b7 " + user.roleLabel));
         var button = document.createElement("button");
         button.type = "button";
         button.textContent = "Sign out";
-        button.style.cssText = "padding:6px 12px;cursor:pointer;";
         button.addEventListener("click", logout);
+        bar.appendChild(brand);
+        bar.appendChild(spacer);
         bar.appendChild(label);
         bar.appendChild(button);
         document.body.insertBefore(bar, document.body.firstChild);
