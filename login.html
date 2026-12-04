@@ -6,6 +6,7 @@
     <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="scale-to-window.js?v=2e2e8766b0"></script>
     <title>SGSOne | Sign In</title>
     <style>
         * {
@@ -16,7 +17,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            min-height: calc(100vh / var(--page-zoom, 1));
             margin: 0;
             padding: 24px;
             background: #f4f6f8;
@@ -84,7 +85,7 @@
         }
         .login-logo { display: block; height: auto; margin: 0 0 16px; }
     </style>
-    <link rel="stylesheet" href="app.css?v=0c57d59631">
+    <link rel="stylesheet" href="app.css?v=445136f03f">
 </head>
 <body>
 <main class="login-card">

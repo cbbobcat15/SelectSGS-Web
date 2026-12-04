@@ -204,7 +204,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     .inputs-panel {
         position: sticky;
         top: var(--space-3);
-        max-height: calc(100vh - 32px - 72px);
+        max-height: calc(100vh / var(--page-zoom, 1) - 32px - 72px);
         overflow-y: auto;
         padding-right: 2px;
         scrollbar-gutter: stable;
@@ -368,7 +368,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 .btr-result-filter input { width: 74px; }
 
 .btr-results-table-wrapper {
-    max-height: min(62vh, 560px);
+    max-height: min(calc(62vh / var(--page-zoom, 1)), 560px);
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
 }
