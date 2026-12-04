@@ -281,17 +281,19 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
 /* Design conditions become a thin summary strip */
 .btr-derived-values {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
     gap: var(--space-3);
     padding: 12px 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow);
+    text-align: center;
 }
 .btr-derived-values[hidden] { display: none; }
 .btr-derived-values h2 {
     grid-column: 1 / -1;
+    text-align: left;
     margin: 0;
     color: var(--ink-muted);
     font-size: .75rem;
@@ -306,7 +308,7 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     color: var(--ink-muted);
     font-size: .78rem;
     font-weight: 600;
-    text-align: left;
+    text-align: center;
 }
 .btr-derived-row output {
     display: block;
@@ -315,11 +317,13 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     border: 0;
     background: none;
     color: var(--ink);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 700;
-    text-align: left;
+    text-align: center;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
+.btr-derived-row output small { display: block; margin-top: 2px; color: var(--ink-muted); font-size: .78rem; font-weight: 600; }
 
 .requirements-hint {
     margin: 0;
@@ -725,3 +729,9 @@ main > .stepper { margin-bottom: var(--space-2); }
 }
 .multi-filter-panel label:hover { background: var(--brand-soft); }
 .multi-filter-panel input { width: auto; margin: 0; }
+
+/* Results table: columns centered, except the Model (left) and List Price (right) columns */
+.btr-results-table th, .btr-results-table td { text-align: center; }
+.btr-results-table th:first-child, .btr-results-table td:first-child { text-align: left; }
+.btr-results-table th:last-child, .btr-results-table td:last-child { text-align: right; }
+.btr-results-table .unit-detail-row td { text-align: left; }

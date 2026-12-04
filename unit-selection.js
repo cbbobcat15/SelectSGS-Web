@@ -475,9 +475,35 @@ function updateBtrSelectionVisibility() {
     document.getElementById("max-face-velocity").textContent =
         roomTemperature > 34 ? "630" : "N/A";
     document.getElementById("target-coil-temperature").textContent = formatBtrNumber(targetCoilTemperature);
-    document.getElementById("target-capacity-per-coil").textContent = targetTd > 0
-        ? formatBtrNumber(Number(roomLoadInput.value) * 12000 / targetTd / Number(numberOfEvaporatorsInput.value))
-        : "N/A";
+    document.getElementById("target-room-temperature").textContent = formatBtrNumber(roomTemperature);
+
+    // Capacities as total TR and total BTUH, for the whole room and for each coil; the per-coil rating target is also given
+    // per degree of TD (the unit the ratings are tabulated in).
+    const roomLoadTr = Number(roomLoadInput.value);
+    const evaporatorCount = Math.max(1, Number(numberOfEvaporatorsInput.value) || 1);
+    const capacityLines = tr => {
+        const lines = [`${formatBtrNumber(tr)} TR`, `${formatBtrNumber(tr * 12000)} BTUH`];
+        return lines;
+    };
+    const setDerivedLines = (id, lines, note) => {
+        const output = document.getElementById(id);
+        output.replaceChildren(...lines.map(text => {
+            const line = document.createElement("div");
+            line.textContent = text;
+            return line;
+        }));
+        if (note) {
+            const small = document.createElement("small");
+            small.textContent = note;
+            output.append(small);
+        }
+    };
+    setDerivedLines("total-room-load", capacityLines(roomLoadTr));
+    setDerivedLines(
+        "target-capacity-per-coil",
+        capacityLines(roomLoadTr / evaporatorCount),
+        targetTd > 0 ? `${formatBtrNumber(roomLoadTr * 12000 / targetTd / evaporatorCount)} BTUH/TD` : "BTUH/TD: N/A"
+    );
 }
 
 // The evaporator results tables share their sorting, selection and keyboard handling (results-table.js); each line supplies

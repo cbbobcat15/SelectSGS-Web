@@ -422,7 +422,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="app.css?v=dc4e05cf9c">
+    <link rel="stylesheet" href="app.css?v=8c35297f24">
 </head>
 
 <body>
@@ -830,6 +830,10 @@
     <section id="btr-derived-values" class="btr-derived-values" aria-labelledby="btr-derived-heading" hidden>
                 <h2 id="btr-derived-heading">Air Unit Design Conditions</h2>
                 <div class="btr-derived-row">
+                    <span id="target-room-temperature-label">Target Room Temp (°F)</span>
+                    <output id="target-room-temperature" aria-labelledby="target-room-temperature-label"></output>
+                </div>
+                <div class="btr-derived-row">
                     <span id="coil-rating-condition-label">Coil Rating Condition</span>
                     <output id="coil-rating-condition" aria-labelledby="coil-rating-condition-label"></output>
                 </div>
@@ -842,7 +846,11 @@
                     <output id="target-coil-temperature" aria-labelledby="target-coil-temperature-label"></output>
                 </div>
                 <div class="btr-derived-row">
-                    <span id="target-capacity-per-coil-label">Target Capacity per Coil (BTUH/TD)</span>
+                    <span id="total-room-load-label">Total Room Load</span>
+                    <output id="total-room-load" aria-labelledby="total-room-load-label"></output>
+                </div>
+                <div class="btr-derived-row">
+                    <span id="target-capacity-per-coil-label">Target Capacity per Coil</span>
                     <output id="target-capacity-per-coil" aria-labelledby="target-capacity-per-coil-label"></output>
                 </div>
             </section>
@@ -1242,7 +1250,7 @@
 <script src="pcd-logic.js?v=7b3f4d513e"></script>
 <script src="multi-filter.js?v=55b9f97355"></script>
 <script src="pcd-search.js?v=76d7931fb4"></script>
-<script src="unit-selection.js?v=6f3b12a376"></script>
+<script src="unit-selection.js?v=4e63dc7cc5"></script>
 <script src="unit-selection-start.js?v=98709610d6"></script>
 
 </body>
