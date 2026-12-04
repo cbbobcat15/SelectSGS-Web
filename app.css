@@ -643,13 +643,19 @@ main > .stepper { margin-bottom: var(--space-2); }
 /* =====================================================================
    Quote page: values that should stay on one line
    ===================================================================== */
-/* Options table: column widths that keep "per Project", "per Cell" and "per Unit" on one line without a horizontal scrollbar */
+/* Options table: the description column takes the room, so a long option reads on one line; the other columns stay just wide
+   enough that "per Project", "per Cell" and "per Unit" never wrap. */
 .option-table { min-width: 0; }
-.option-table th:first-child, .option-table td:first-child { width: 47%; }
-.option-table th:nth-child(2), .option-table td:nth-child(2) { width: 9%; }
-.option-table th:nth-child(3), .option-table td:nth-child(3) { width: 17%; white-space: nowrap; }
+.option-table th:first-child, .option-table td:first-child { width: 58%; }
+.option-table th:nth-child(2), .option-table td:nth-child(2) { width: 8%; }
+.option-table th:nth-child(3), .option-table td:nth-child(3) { width: 12%; white-space: nowrap; }
 .option-table th:nth-child(4), .option-table td:nth-child(4),
-.option-table th:nth-child(5), .option-table td:nth-child(5) { width: 13.5%; white-space: nowrap; }
+.option-table th:nth-child(5), .option-table td:nth-child(5) { width: 11%; white-space: nowrap; }
+.option-table select { text-overflow: clip; }
+/* On wide screens the options panel spans the page so full option descriptions fit on one line */
+@media (min-width: 1101px) {
+    .options-panel { grid-column: 1 / -1; grid-row: 3; }
+}
 
 /* Selected Unit: the value column grows to fit its longest value; the long ones (moisture removal, evaporation rate) are set a
    little smaller so they stay on one line without squeezing the labels. */
