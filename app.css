@@ -326,7 +326,8 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
-.btr-derived-row output small { display: block; margin-top: 2px; color: var(--ink-muted); font-size: .78rem; font-weight: 600; }
+.btr-derived-row output small { color: var(--ink-muted); font-size: .78rem; font-weight: 600; }
+.btr-derived-row output small em { font-style: italic; }
 
 .requirements-hint {
     margin: 0;

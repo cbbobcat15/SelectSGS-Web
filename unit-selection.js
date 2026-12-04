@@ -477,33 +477,16 @@ function updateBtrSelectionVisibility() {
     document.getElementById("target-coil-temperature").textContent = formatBtrNumber(targetCoilTemperature);
     document.getElementById("target-room-temperature").textContent = formatBtrNumber(roomTemperature);
 
-    // Capacities as total TR and total BTUH, for the whole room and for each coil; the per-coil rating target is also given
-    // per degree of TD (the unit the ratings are tabulated in).
+    // Capacity per coil: TR large, with the total BTUH beside it in small italics.
     const roomLoadTr = Number(roomLoadInput.value);
     const evaporatorCount = Math.max(1, Number(numberOfEvaporatorsInput.value) || 1);
-    const capacityLines = tr => {
-        const lines = [`${formatBtrNumber(tr)} TR`, `${formatBtrNumber(tr * 12000)} BTUH`];
-        return lines;
-    };
-    const setDerivedLines = (id, lines, note) => {
-        const output = document.getElementById(id);
-        output.replaceChildren(...lines.map(text => {
-            const line = document.createElement("div");
-            line.textContent = text;
-            return line;
-        }));
-        if (note) {
-            const small = document.createElement("small");
-            small.textContent = note;
-            output.append(small);
-        }
-    };
-    setDerivedLines("total-room-load", capacityLines(roomLoadTr));
-    setDerivedLines(
-        "target-capacity-per-coil",
-        capacityLines(roomLoadTr / evaporatorCount),
-        targetTd > 0 ? `${formatBtrNumber(roomLoadTr * 12000 / targetTd / evaporatorCount)} BTUH/TD` : "BTUH/TD: N/A"
-    );
+    const coilTr = roomLoadTr / evaporatorCount;
+    const capacityOutput = document.getElementById("target-capacity-per-coil");
+    const btuh = document.createElement("small");
+    const btuhText = document.createElement("em");
+    btuhText.textContent = `(${formatBtrNumber(coilTr * 12000)} BTUH)`;
+    btuh.append(btuhText);
+    capacityOutput.replaceChildren(`${formatBtrNumber(coilTr)} TR `, btuh);
 }
 
 // The evaporator results tables share their sorting, selection and keyboard handling (results-table.js); each line supplies
