@@ -168,9 +168,9 @@
         var mark = document.createElement("span");
         mark.className = "brand-mark";
         mark.setAttribute("aria-hidden", "true");
-        mark.textContent = "SG";
+        mark.textContent = "S1";
         brand.appendChild(mark);
-        brand.appendChild(document.createTextNode("SelectSGS"));
+        brand.appendChild(document.createTextNode("SGSOne"));
         var spacer = document.createElement("span");
         spacer.className = "spacer";
         var label = document.createElement("span");
