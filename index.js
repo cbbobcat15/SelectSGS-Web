@@ -1321,9 +1321,10 @@ function renderOptionRows(options, unit) {
     if (isBtr) {
         const row = document.createElement("tr");
         row.innerHTML = `
-            <td colspan="2"><select data-option-select="0" aria-label="Drain pan option">
+            <td><select data-option-select="0" aria-label="Drain pan option">
                 <option value="">Select a drain pan option</option>
             </select></td>
+            <td aria-hidden="true"></td>
             <td data-option-uom="0">per Unit</td>
             <td data-option-list-price="0" class="option-price"></td>
             <td data-option-net-price="0" class="option-price">${formatCurrency(0)}</td>
