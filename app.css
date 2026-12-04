@@ -104,16 +104,13 @@ label:not(:has(.required)):has(+ .input-unit [required])::after {
     text-decoration: none;
     letter-spacing: .01em;
 }
-.app-topbar .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    background: var(--brand);
-    color: #fff;
-    font-size: .8rem;
-    font-weight: 800;
+.app-topbar .brand-logo { display: block; height: 30px; width: auto; }
+.app-topbar .brand-name {
+    padding-left: 12px;
+    border-left: 2px solid var(--line);
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 .app-topbar .spacer { flex: 1; }
 .app-topbar .user { color: var(--ink-muted); font-size: .9rem; }
