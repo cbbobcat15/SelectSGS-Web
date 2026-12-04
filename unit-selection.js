@@ -672,7 +672,12 @@ function setProductLine(productLine) {
     pcdResultsPanel.hidden = true;
     unitSelectionActions.hidden = false;
     findUnitButton.hidden = isEvaporator;
-    handInputs.style.display = ["CF", "FL", "DT", "PCD"].includes(activeProductLine) ? "contents" : "none";
+    // RH/LH counts are entered on the quote page's Selected Unit panel for PC/PF/PH, so they are not asked for here.
+    handInputs.style.display = ["CF", "FL", "DT"].includes(activeProductLine) ? "contents" : "none";
+    if (activeProductLine === "PCD") {
+        lhCountInput.value = "0";
+        syncHandCounts("lh");
+    }
     document.getElementById("result").hidden = isEvaporator;
     updateBtrSelectionVisibility();
     r22Option.disabled = activeProductLine !== "IEC";
