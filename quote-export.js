@@ -551,82 +551,6 @@
         return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function populateItemPage(sheet, project, unit) {
-        const sheetData = getSheetData(sheet);
-        const set = (row, cell, value) => setCellValue(sheetData, row, `${cell}${row}`, value);
-        set(8, "C", project.customer);
-        set(9, "C", project.projectName);
-        set(10, "C", project.quoteNumber);
-        set(11, "C", unit.location);
-        set(12, "C", unit.tag);
-        set(16, "D", unit.requiredCapacity);
-        set(17, "D", unit.condensingTemperature);
-        set(18, "D", unit.wetBulbTemperature);
-        set(19, "D", unit.refrigerant);
-        set(23, "D", unit.correctedHor);
-        set(24, "D", "N/A");
-        set(25, "D", "N/A");
-
-        const isDtc = unit.productLine === "DTC";
-        const fanMotor = isDtc
-            ? null
-            : String(unit.fanMotor ?? "").match(/^\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
-        const fansPerCell = fanMotor ? Number(fanMotor[1]) : "N/A";
-        const fanHp = fanMotor ? Number(fanMotor[2]) : "N/A";
-        const descriptionValues = [
-            [30, "C", isDtc ? "DTC" : "IEC"], [30, "I", fansPerCell],
-            [31, "C", unit.airUnitModelNumber ?? unit.model], [31, "I", fanHp],
-            [32, "C", "N/A"], [32, "I", fanMotor ? fansPerCell * fanHp : "N/A"],
-            [33, "C", "N/A"], [33, "I", isDtc ? Number(unit.fanMotor) : "N/A"],
-            [34, "C", unit.motorVoltage], [34, "I", "N/A"],
-            [35, "C", unit.r717ChargeLb ?? "N/A"], [35, "I", "N/A"],
-            [36, "C", Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm : "N/A"],
-            [37, "C", Number.isFinite(unit.airFlowCfm) && unit.cellCount > 0 ? Math.round(unit.airFlowCfm / unit.cellCount) : "N/A"]
-        ];
-        if (isDtc) {
-            descriptionValues.push(
-                [40, "C", unit.shippingWeightLb], [40, "I", unit.shippingWeightLb],
-                [41, "C", unit.heaviestSectionWeightLb],
-                [42, "C", unit.operatingWeightLb], [42, "I", unit.operatingWeightLb],
-                [43, "C", unit.widthFt], [43, "I", unit.widthFt],
-                [44, "C", unit.lengthFt], [44, "I", unit.lengthFt],
-                [45, "C", "N/A"]
-            );
-        }
-        for (const [row, column, value] of descriptionValues) set(row, column, value);
-
-        // Evaporation rate goes beside the airflow rows, in cells copied from the Pump GPM/cell row so the formatting matches.
-        const evaporation = unit.evaporationRate;
-        const evaporationLines = [
-            [36, "Evaporation Rate (GPM)", evaporation ? Math.round(evaporation.gallonsPerMinute * 10) / 10 : "N/A"],
-            [37, "Evaporation Rate (gal/hr)", evaporation ? Math.round(evaporation.gallonsPerHour) : "N/A"]
-        ];
-        const styleRow = getRow(sheetData, 35);
-        for (const [row, label, value] of evaporationLines) {
-            for (const column of ["G", "H", "I", "J"]) {
-                const source = findCell(styleRow, `${column}35`);
-                const target = source.cloneNode(false);
-                target.setAttribute("r", `${column}${row}`);
-                getRow(sheetData, row).appendChild(target);
-            }
-            set(row, "G", label);
-            set(row, "I", value);
-            for (const reference of [`G${row}:H${row}`, `I${row}:J${row}`]) {
-                const merge = sheet.createElementNS(spreadsheetNamespace, "mergeCell");
-                merge.setAttribute("ref", reference);
-                const mergeCells = sheet.getElementsByTagNameNS(spreadsheetNamespace, "mergeCells")[0];
-                mergeCells.appendChild(merge);
-                mergeCells.setAttribute("count", String(mergeCells.getElementsByTagNameNS(spreadsheetNamespace, "mergeCell").length));
-            }
-        }
-    }
-
-    function makeItemEcSheet(templateXml, project, unit) {
-        const sheet = parseWorksheet(templateXml);
-        populateItemPage(sheet, project, unit);
-        return serializeXml(sheet);
-    }
-
     // Evaporator Specification Sheet: every evaporator line item uses this layout. A header strip, filled section bands, bold
     // labels with left-aligned values (units set lighter), and the long motor description on a row of its own.
     function escapeXml(value) {
@@ -653,8 +577,8 @@
 
     const specColumnWidths = [13.5, 16.5, 12, 12, 12, 4, 18, 14, 12.5, 12.5];
 
-    function makeEvaporatorSheet(templateXml, project, unit, exportDate, S) {
-        const spec = unit.evaporatorSpec;
+    // Both specification sheets (evaporator and condenser) share this layout; addSections supplies their sections.
+    function buildSpecSheet(templateXml, project, unit, exportDate, S, title, addSections) {
         const rows = [];
         const merges = [];
         const grey = "5A6B7B";
@@ -685,7 +609,7 @@
             cell(column, row, index === 0 ? textValue : "", index === 0 ? firstStyle : otherStyle)
         ), height);
 
-        fullRow(6, `Evaporator Specification Sheet  –  Item #${unit.unitNumber}`, 16, 17, 21);
+        fullRow(6, `${title}  –  Item #${unit.unitNumber}`, 16, 17, 21);
 
         // Header strip: three rows of label/value pairs.
         const date = new Date(`${exportDate}T00:00:00`);
@@ -739,84 +663,12 @@
             row++;
         };
 
-        const n = formatSpecNumber;
-        const design = spec.designConditions;
-        section("DESIGN CONDITIONS", [
-            ["Room Load", n(design.roomLoad, 1), "Tons", "Tons per Air Unit", n(design.tonsPerUnit, 2), "Tons"],
-            ["Number of Units", n(design.numberOfUnits), "", "BTUH per Air Unit", n(design.btuhPerUnit), "BTUH"],
-            ["Room Temperature", n(design.roomTemperature, 0), "°F", "Target Coil Capacity", n(design.targetCoilCapacity), "BTUH/TD"],
-            ["Target Air to Coil DT", n(design.targetTd, 0), "°F", "Coil Rating Condition", tidySpecText(design.ratingCondition), ""],
-            ["Coil Temperature", n(design.coilTemperature, 0), "°F", "Max Coil Face Velocity",
-                design.maxFaceVelocity === "NONE" ? "N/A" : n(design.maxFaceVelocity), "ft/min"],
-            ["Refrigerant", design.refrigerant]
-        ]);
-
-        const actual = spec.actual;
-        section("ACTUAL CAPACITY", [
-            ["Rated Coil Capacity", n(actual.ratedCapacity), "BTUH/TD", "External Static Pressure", n(actual.esp, 2), '" W.C.'],
-            ["BTUH per Air Unit", n(actual.btuhPerUnit), "BTUH", "Air Flow Rate", n(actual.airFlow), "cfm"],
-            ["Tons / Air Unit (Traditional)", n(actual.tonsTraditional, 2), "Tons", "Face Velocity", n(actual.faceVelocity), "fpm"],
-            ["Tons / Air Unit (DTM)", n(actual.tonsDtm, 2), "Tons",
-                ...(actual.moistureRemoval === undefined ? [] : ["Moisture Removal", n(actual.moistureRemoval, 1), "lb/hr", undefined, actual.moistureRemovalHumidity])],
-            // CF and FL: fan speed and bhp required at the external static pressure above.
-            ...(actual.totalStaticPressure === undefined ? [] : [
-                ["Internal Pressure Drop", n(actual.internalDrop, 2), '" W.C.', "Total Static Pressure", n(actual.totalStaticPressure, 2), '" W.C.'],
-                ["Required Fan Speed", n(actual.fanRpm), "rpm", "Required BHP per Fan", n(actual.bhpPerFan, 2), "bhp"]
-            ])
-        ]);
-
-        const coil = spec.coil;
-        const coilLeft = [
-            ["Model", coil.model],
-            ...(coil.handArrangement ? [["Hand Arrangement", coil.handArrangement]] : []),
-            ["Unit Type", unitTypeLabel(coil.unitType)],
-            ["Tube Diameter", coil.tubeDiameter, coil.tubeDiameter ? "in" : ""],
-            ["Cooling Material", coil.material],
-            ["Cooling Rows Deep", coil.rows],
-            ["Fins Per Inch", coil.fpi],
-            ["Variable FPI", tidySpecText(coil.variableFpi)],
-            ["Coil Face Area", n(coil.faceArea, 1), "ft²"],
-            ["Coil Surface Area", n(coil.surfaceArea), "ft²"],
-            ["Coil Volume", n(coil.volume, 1), "ft³"],
-            ...(coil.charge === undefined ? [] : [["R717 Refrigerant Wt", n(coil.charge), "lb"]])
-        ];
-        const coilRight = [
-            ["Est. Shipping Weight", n(coil.weight), "lb"],
-            ["Fan Diameter", n(coil.fanDiameter), coil.fanDiameter === undefined ? "" : "in"],
-            ["Fan Type", coil.fanType],
-            ["Number of Fans", coil.fans],
-            ["Fan HP", coil.fanHp],
-            ["Motor HP", coil.motorHp],
-            ["Motor Speed", n(coil.motorRpm), "rpm"],
-            ["Unit Width", n(coil.width, 1), "in"],
-            ["Unit Length", n(coil.length, 1), "in"],
-            ["Unit Height", n(coil.height, 1), "in"]
-        ];
-        const specRows = coilLeft.length > coilRight.length ? coilLeft : coilRight;
-        section("COIL DESCRIPTION", specRows.map((_, index) => {
-            const left = coilLeft[index] ?? [];
-            const right = coilRight[index] ?? [];
-            return [left[0], left[1], left[2], right[0], right[1], right[2]];
-        }));
-        // The section's trailing blank row is replaced by the motor description, on a row of its own.
-        row -= 1;
-        wideRow("Motor Description", coil.motorDescription);
-        row += 1;
-
-        const defrost = spec.defrost;
-        section("COIL CIRCUITING AND DEFROST", [
-            ["Defrost Type", defrost.defrostType],
-            ["Refrigerant Feed", defrost.feed],
-            ["Coil Connection Hand", defrost.hand]
-        ]);
-
-        const electrical = spec.electrical;
-        section("ELECTRICAL DATA", [
-            ["Motor Voltage", electrical.voltage],
-            ["Motor(s) FLA per Fan", n(electrical.flaPerFan, 2), "A"],
-            ["Motor(s) FLA Total", n(electrical.flaTotal, 2), "A"],
-            ["Motor Wiring", electrical.wiring]
-        ]);
+        addSections({
+            section,
+            // A long value on a row of its own, directly under the section above.
+            wideRowAfterSection: (label, value) => { row -= 1; wideRow(label, value); row += 1; },
+            n: formatSpecNumber
+        });
 
         const headerRows = templateXml.match(/<row r="1"[\s\S]*?(?=<row r="6")/)?.[0];
         if (!headerRows) throw new Error("The quote template header rows could not be found.");
@@ -832,6 +684,133 @@
             .replace(/<sheetData>[\s\S]*<\/sheetData>/, () => `<sheetData>${headerRows}${rows.join("")}</sheetData>${mergeXml}`)
             .replace(/<pageMargins[^>]*\/>/, '<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.7" header="0.3" footer="0.3"/>')
             .replace(/(<pageSetup[^>]*\/>)/, `$1<headerFooter><oddFooter>${footer}</oddFooter></headerFooter>`);
+    }
+
+    function makeEvaporatorSheet(templateXml, project, unit, exportDate, S) {
+        return buildSpecSheet(templateXml, project, unit, exportDate, S, "Evaporator Specification Sheet",
+            ({ section, wideRowAfterSection, n }) => {
+            const spec = unit.evaporatorSpec;
+            const design = spec.designConditions;
+            section("DESIGN CONDITIONS", [
+                ["Room Load", n(design.roomLoad, 1), "Tons", "Tons per Air Unit", n(design.tonsPerUnit, 2), "Tons"],
+                ["Number of Units", n(design.numberOfUnits), "", "BTUH per Air Unit", n(design.btuhPerUnit), "BTUH"],
+                ["Room Temperature", n(design.roomTemperature, 0), "°F", "Target Coil Capacity", n(design.targetCoilCapacity), "BTUH/TD"],
+                ["Target Air to Coil DT", n(design.targetTd, 0), "°F", "Coil Rating Condition", tidySpecText(design.ratingCondition), ""],
+                ["Coil Temperature", n(design.coilTemperature, 0), "°F", "Max Coil Face Velocity",
+                    design.maxFaceVelocity === "NONE" ? "N/A" : n(design.maxFaceVelocity), "ft/min"],
+                ["Refrigerant", design.refrigerant]
+            ]);
+
+            const actual = spec.actual;
+            section("ACTUAL CAPACITY", [
+                ["Rated Coil Capacity", n(actual.ratedCapacity), "BTUH/TD", "External Static Pressure", n(actual.esp, 2), '" W.C.'],
+                ["BTUH per Air Unit", n(actual.btuhPerUnit), "BTUH", "Air Flow Rate", n(actual.airFlow), "cfm"],
+                ["Tons / Air Unit (Traditional)", n(actual.tonsTraditional, 2), "Tons", "Face Velocity", n(actual.faceVelocity), "fpm"],
+                ["Tons / Air Unit (DTM)", n(actual.tonsDtm, 2), "Tons",
+                    ...(actual.moistureRemoval === undefined ? [] : ["Moisture Removal", n(actual.moistureRemoval, 1), "lb/hr", undefined, actual.moistureRemovalHumidity])],
+                // CF and FL: fan speed and bhp required at the external static pressure above.
+                ...(actual.totalStaticPressure === undefined ? [] : [
+                    ["Internal Pressure Drop", n(actual.internalDrop, 2), '" W.C.', "Total Static Pressure", n(actual.totalStaticPressure, 2), '" W.C.'],
+                    ["Required Fan Speed", n(actual.fanRpm), "rpm", "Required BHP per Fan", n(actual.bhpPerFan, 2), "bhp"]
+                ])
+            ]);
+
+            const coil = spec.coil;
+            const coilLeft = [
+                ["Model", coil.model],
+                ...(coil.handArrangement ? [["Hand Arrangement", coil.handArrangement]] : []),
+                ["Unit Type", unitTypeLabel(coil.unitType)],
+                ["Tube Diameter", coil.tubeDiameter, coil.tubeDiameter ? "in" : ""],
+                ["Cooling Material", coil.material],
+                ["Cooling Rows Deep", coil.rows],
+                ["Fins Per Inch", coil.fpi],
+                ["Variable FPI", tidySpecText(coil.variableFpi)],
+                ["Coil Face Area", n(coil.faceArea, 1), "ft²"],
+                ["Coil Surface Area", n(coil.surfaceArea), "ft²"],
+                ["Coil Volume", n(coil.volume, 1), "ft³"],
+                ...(coil.charge === undefined ? [] : [["R717 Refrigerant Wt", n(coil.charge), "lb"]])
+            ];
+            const coilRight = [
+                ["Est. Shipping Weight", n(coil.weight), "lb"],
+                ["Fan Diameter", n(coil.fanDiameter), coil.fanDiameter === undefined ? "" : "in"],
+                ["Fan Type", coil.fanType],
+                ["Number of Fans", coil.fans],
+                ["Fan HP", coil.fanHp],
+                ["Motor HP", coil.motorHp],
+                ["Motor Speed", n(coil.motorRpm), "rpm"],
+                ["Unit Width", n(coil.width, 1), "in"],
+                ["Unit Length", n(coil.length, 1), "in"],
+                ["Unit Height", n(coil.height, 1), "in"]
+            ];
+            const specRows = coilLeft.length > coilRight.length ? coilLeft : coilRight;
+            section("COIL DESCRIPTION", specRows.map((_, index) => {
+                const left = coilLeft[index] ?? [];
+                const right = coilRight[index] ?? [];
+                return [left[0], left[1], left[2], right[0], right[1], right[2]];
+            }));
+            // The section's trailing blank row is replaced by the motor description, on a row of its own.
+            wideRowAfterSection("Motor Description", coil.motorDescription);
+
+            const defrost = spec.defrost;
+            section("COIL CIRCUITING AND DEFROST", [
+                ["Defrost Type", defrost.defrostType],
+                ["Refrigerant Feed", defrost.feed],
+                ["Coil Connection Hand", defrost.hand]
+            ]);
+
+            const electrical = spec.electrical;
+            section("ELECTRICAL DATA", [
+                ["Motor Voltage", electrical.voltage],
+                ["Motor(s) FLA per Fan", n(electrical.flaPerFan, 2), "A"],
+                ["Motor(s) FLA Total", n(electrical.flaTotal, 2), "A"],
+                ["Motor Wiring", electrical.wiring]
+            ]);
+            });
+    }
+
+    // Evaporative condenser (IEC) and dry condenser (DTC) specification sheet.
+    function makeCondenserSheet(templateXml, project, unit, exportDate, S) {
+        const isDtc = unit.productLine === "DTC";
+        const fanMotor = isDtc
+            ? null
+            : String(unit.fanMotor ?? "").match(/^\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
+        const fansPerCell = fanMotor ? Number(fanMotor[1]) : "N/A";
+        const fanHp = fanMotor ? Number(fanMotor[2]) : "N/A";
+        const airflow = Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm : "N/A";
+        const airflowPerCell = Number.isFinite(unit.airFlowCfm) && unit.cellCount > 0 ? Math.round(unit.airFlowCfm / unit.cellCount) : "N/A";
+        const evaporation = unit.evaporationRate;
+        // Dimensions and weights are known for dry condensers only.
+        const dtc = value => isDtc ? value : "N/A";
+        return buildSpecSheet(templateXml, project, unit, exportDate, S,
+            "Evaporative Condenser Specification Sheet",
+            ({ section, n }) => {
+                section("DESIGN CONDITIONS", [
+                    ["Total Heat Rejection Required", n(unit.requiredCapacity), "MBH", "Wet Bulb Temperature", n(unit.wetBulbTemperature, 0), "°F"],
+                    ["Condensing Temperature", n(unit.condensingTemperature, 0), "°F", "Refrigerant", unit.refrigerant]
+                ]);
+                section("ACTUAL CAPACITY", [
+                    ["Total Heat Rejection", n(unit.correctedHor), "MBH", "Heat Rejection / Cell", "N/A", "MBH"],
+                    ["Number of Cells", "N/A"]
+                ]);
+                section("EVAPORATIVE CONDENSER DESCRIPTION", [
+                    ["Product", isDtc ? "DTC" : "IEC", "", "Number of Fans / Cell", n(fansPerCell)],
+                    ["Model Number", unit.airUnitModelNumber ?? unit.model, "", "Fan Motor HP / Fan", n(fanHp, 1), "HP"],
+                    ["Number of Cells", "N/A", "", "Fan Motor HP / Cell", fanMotor ? n(fansPerCell * fanHp, 1) : "N/A", "HP"],
+                    ["Number of Circuits / Cell", "N/A", "", "Fan Motor HP Total", isDtc ? n(Number(unit.fanMotor), 1) : "N/A", "HP"],
+                    ["Motor Voltage", unit.motorVoltage, "", "Pump HP / Cell", "N/A", "HP"],
+                    ["R717 Charge", n(unit.r717ChargeLb ?? "N/A"), "lb", "Pump GPM / Cell", "N/A", "GPM"],
+                    ["Air Flow Rate", n(airflow), "cfm", "Evaporation Rate", evaporation ? n(evaporation.gallonsPerMinute, 1) : "N/A", "GPM"],
+                    ["Air Flow Rate / Cell", n(airflowPerCell), "cfm", "Evaporation Rate", evaporation ? n(evaporation.gallonsPerHour) : "N/A", "gal/hr"]
+                ]);
+                section("DIMENSIONS AND WEIGHT", [
+                    ["Shipping Weight / Cell", n(dtc(unit.shippingWeightLb)), "lb", "Shipping Weight Total", n(dtc(unit.shippingWeightLb)), "lb"],
+                    ["Heaviest Section Weight", n(dtc(unit.heaviestSectionWeightLb)), "lb"],
+                    ["Max Operating Weight / Cell", n(dtc(unit.operatingWeightLb)), "lb", "Max Operating Weight Total", n(dtc(unit.operatingWeightLb)), "lb"],
+                    ["Width / Cell", n(dtc(unit.widthFt), 2), "ft", "Width Total", n(dtc(unit.widthFt), 2), "ft"],
+                    ["Length / Cell", n(dtc(unit.lengthFt), 2), "ft", "Length Total", n(dtc(unit.lengthFt), 2), "ft"],
+                    ["Height", "N/A", "ft"]
+                ]);
+            });
     }
 
     async function makeItemSheets(files, project, units, itemSheet, { exportDate, styles, quoteLastRow }) {
@@ -929,7 +908,7 @@
             sheetNode.setAttribute("name", sheetName);
             replaceZipEntryText(sheetEntry, unit.evaporatorSpec
                 ? makeEvaporatorSheet(templateXml, project, unit, exportDate, styles)
-                : makeItemEcSheet(templateXml, project, unit));
+                : makeCondenserSheet(templateXml, project, unit, exportDate, styles));
         }
 
         await updateWorkbookProperties(
