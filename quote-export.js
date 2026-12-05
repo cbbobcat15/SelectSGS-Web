@@ -779,6 +779,8 @@
         const airflow = Number.isFinite(unit.airFlowCfm) ? unit.airFlowCfm : "N/A";
         const airflowPerCell = Number.isFinite(unit.airFlowCfm) && unit.cellCount > 0 ? Math.round(unit.airFlowCfm / unit.cellCount) : "N/A";
         const evaporation = unit.evaporationRate;
+        const cells = unit.cellCount > 0 ? unit.cellCount : "N/A";
+        const heatRejectionPerCell = cells === "N/A" || !Number.isFinite(unit.correctedHor) ? "N/A" : unit.correctedHor / cells;
         // Dimensions and weights are known for dry condensers only.
         const dtc = value => isDtc ? value : "N/A";
         return buildSpecSheet(templateXml, project, unit, exportDate, S,
@@ -789,13 +791,13 @@
                     ["Condensing Temperature", n(unit.condensingTemperature, 0), "°F", "Refrigerant", unit.refrigerant]
                 ]);
                 section("ACTUAL CAPACITY", [
-                    ["Total Heat Rejection", n(unit.correctedHor), "MBH", "Heat Rejection / Cell", "N/A", "MBH"],
-                    ["Number of Cells", "N/A"]
+                    ["Total Heat Rejection", n(unit.correctedHor), "MBH", "Heat Rejection / Cell", n(heatRejectionPerCell), "MBH"],
+                    ["Number of Cells", n(cells)]
                 ]);
                 section("EVAPORATIVE CONDENSER DESCRIPTION", [
                     ["Product", isDtc ? "DTC" : "IEC", "", "Number of Fans / Cell", n(fansPerCell)],
                     ["Model Number", unit.airUnitModelNumber ?? unit.model, "", "Fan Motor HP / Fan", n(fanHp, 1), "HP"],
-                    ["Number of Cells", "N/A", "", "Fan Motor HP / Cell", fanMotor ? n(fansPerCell * fanHp, 1) : "N/A", "HP"],
+                    ["Number of Cells", n(cells), "", "Fan Motor HP / Cell", fanMotor ? n(fansPerCell * fanHp, 1) : "N/A", "HP"],
                     ["Number of Circuits / Cell", "N/A", "", "Fan Motor HP Total", isDtc ? n(Number(unit.fanMotor), 1) : "N/A", "HP"],
                     ["Motor Voltage", unit.motorVoltage, "", "Pump HP / Cell", "N/A", "HP"],
                     ["R717 Charge", n(unit.r717ChargeLb ?? "N/A"), "lb", "Pump GPM / Cell", "N/A", "GPM"],
